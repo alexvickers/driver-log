@@ -37,3 +37,15 @@ export type Expense = {
   odometer?: number; // fuel entries: odometer at the pump
   fullTank?: boolean; // fuel entries: tank was filled to full
 };
+
+/** A shift that has been started but not ended yet. Stored in the meta table. */
+export type ActiveShift = {
+  startedAt: number; // epoch ms, taken from the device clock
+  odoStart: number;
+};
+
+/** Generic key-value row for app state (active shift, later settings). */
+export type Meta = {
+  key: string;
+  value: unknown;
+};

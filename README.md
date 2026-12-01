@@ -10,8 +10,7 @@ Platform dashboards show gross earnings. They don't show what a shift really pai
 
 ## Features
 
-- **Shift log:** date, start and end time, start and end odometer, gross earnings, and tips. Distance, hours, and earnings per km and per hour are calculated automatically. Overnight shifts are supported.
-- **Expense log:** fuel, meals, coffee and energy drinks, maintenance, car wash, tolls, and other. Fuel entries also take liters, the odometer reading, and whether the tank was filled to full.
+- **Shift log:** start and end a shift with one tap, using the phone's clock. Enter the odometer when you start and end, plus earnings and tips. Distance, hours, and earnings per km and per hour are calculated automatically. Past shifts can be added manually.- **Expense log:** fuel, meals, coffee and energy drinks, maintenance, car wash, tolls, and other. Fuel entries also take liters, the odometer reading, and whether the tank was filled to full.
 - **Dashboard:** weekly, monthly, and all-time views with net profit, gross, expenses, distance, time driving, gross per km, net per hour, cost per km, spending on coffee and meals (total and per shift), and a net-profit chart.
 - **Fuel economy:** km per liter, the split between work and personal driving, and the estimated fuel cost of work driving (see below).
 - **Backup and restore:** export all data as JSON or CSV, and restore from a JSON file.

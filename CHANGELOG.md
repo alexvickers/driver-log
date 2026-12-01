@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-01
+
+### Added
+
+- Start and end shift flow: start and end times come from the device clock, with a live timer while a shift is open.
+- "Shift in progress" banner on every tab while a shift is open, linking back to the shift screen.
+- The open shift is saved on the device, so closing the app or locking the phone doesn't lose it.
+- Database schema v2 with a `meta` table for app state. Existing shifts and expenses are untouched.
+
+### Changed
+
+- Shifts are now started with the current odometer and ended with the final odometer, earnings, and tips.
+- The manual shift form moved under "Add a past shift manually", for shifts that weren't logged live.
+
 ## [0.3.0] - 2026-11-28
 
 ### Added
@@ -31,7 +45,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Work versus personal kilometers, and the estimated fuel cost of work driving.
 - Backup and CSV export include the new fuel fields. Backups made before this version still restore.
 
-## [0.1.0] - 2026-11-26
+## [0.1.0] - 2026-11-25
 
 ### Added
 
@@ -41,7 +55,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Backup and restore as JSON, and CSV export.
 - Installable, offline-capable PWA with all data stored locally in the browser.
 
-[Unreleased]: https://github.com/alexvickers/driver-log/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/alexvickers/driver-log/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/alexvickers/driver-log/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/alexvickers/driver-log/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/alexvickers/driver-log/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/alexvickers/driver-log/releases/tag/v0.1.0

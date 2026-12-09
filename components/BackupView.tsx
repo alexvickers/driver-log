@@ -1,7 +1,19 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent } from "react";
-import db from "../lib/db";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
+import CloudSync from "./CloudSync";
+import { replaceAllData } from "../lib/data";
+import {
+  BACKUP_EVENT,
+  countEntries,
+  getBackupInfo,
+  liveExpenses,
+  liveShifts,
+  markBackedUp,
+  prepareBackup,
+  shareOrDownload,
+  type BackupInfo,
+} from "../lib/backup";
 import { CATEGORIES, type Category, type Expense, type Shift } from "../lib/types";
 
 function download(name: string, text: string, type: string) {
@@ -20,33 +32,64 @@ const stamp = () => new Date().toISOString().slice(0, 10);
 
 export default function BackupView() {
   const [msg, setMsg] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [info, setInfo] = useState<BackupInfo>(null);
+  const [total, setTotal] = useState(0);
+  const [loaded, setLoaded] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  async function exportJson() {
-    const [shifts, expenses] = await Promise.all([db.shifts.toArray(), db.expenses.toArray()]);
-    download(`driver-log-${stamp()}.json`, JSON.stringify({ shifts, expenses }, null, 2), "application/json");
-    setMsg("Backup downloaded.");
+  const load = useCallback(async () => {
+    const [f, i, t] = await Promise.all([prepareBackup(), getBackupInfo(), countEntries()]);
+    setFile(f);
+    setInfo(i);
+    setTotal(t);
+    setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    void load();
+    window.addEventListener(BACKUP_EVENT, load);
+    return () => window.removeEventListener(BACKUP_EVENT, load);
+  }, [load]);
+
+  async function saveBackup() {
+    if (!file) return;
+    const result = await shareOrDownload(file); // must run straight from the tap
+    if (result === "cancelled") {
+      setMsg("Backup cancelled. Nothing was saved.");
+      return;
+    }
+    await markBackedUp();
+    setMsg(
+      result === "shared"
+        ? "Backup saved. Keep it somewhere outside this phone, like iCloud Drive."
+        : "Backup downloaded to your device.",
+    );
   }
 
   async function exportCsv() {
-    const [shifts, expenses] = await Promise.all([db.shifts.toArray(), db.expenses.toArray()]);
+    const [shifts, expenses] = await Promise.all([liveShifts(), liveExpenses()]);
     const rows = ["type,date,start,end,odo_start,odo_end,gross,tips,category,amount,liters,odometer,full_tank"];
     shifts.forEach((s) =>
       rows.push(["shift", s.date, s.start, s.end, s.odoStart, s.odoEnd, s.gross, s.tips, "", "", "", "", ""].map(q).join(",")),
     );
     expenses.forEach((e) =>
-      rows.push(["expense", e.date, "", "", "", "", "", "", e.cat, e.amount, e.liters, e.odometer ?? "", e.fullTank ? "yes" : ""].map(q).join(",")),
+      rows.push(
+        ["expense", e.date, "", "", "", "", "", "", e.cat, e.amount, e.liters, e.odometer ?? "", e.fullTank ? "yes" : ""]
+          .map(q)
+          .join(","),
+      ),
     );
     download(`driver-log-${stamp()}.csv`, rows.join("\n"), "text/csv");
-    setMsg("CSV downloaded.");
+    setMsg("CSV downloaded. It's for spreadsheets and can't be restored into the app.");
   }
 
   async function importJson(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
+    const picked = e.target.files?.[0];
     e.target.value = "";
-    if (!file) return;
+    if (!picked) return;
     try {
-      const d = JSON.parse(await file.text()) as { shifts?: unknown; expenses?: unknown };
+      const d = JSON.parse(await picked.text()) as { shifts?: unknown; expenses?: unknown };
       if (!Array.isArray(d.shifts) || !Array.isArray(d.expenses)) throw new Error("bad shape");
       if (!confirm("Replace all current data with this backup?")) return;
       const shifts: Shift[] = d.shifts.map((s: Record<string, unknown>) => ({
@@ -66,35 +109,42 @@ export default function BackupView() {
         odometer: num(x.odometer),
         fullTank: x.fullTank === true,
       }));
-      await db.transaction("rw", db.shifts, db.expenses, async () => {
-        await db.shifts.clear();
-        await db.expenses.clear();
-        await db.shifts.bulkAdd(shifts);
-        await db.expenses.bulkAdd(expenses);
-      });
+      await replaceAllData(shifts, expenses);
+      await markBackedUp(); // the data now matches the file it came from
       setMsg(`Restored ${shifts.length} shifts and ${expenses.length} expenses.`);
     } catch {
-      setMsg("That file is not a valid backup. Choose a JSON file exported from Driver Log.");
+      setMsg("That file is not a valid backup. Choose a JSON file saved from Driver Log.");
     }
   }
 
   return (
     <>
       <h1>Backup</h1>
+
+      <CloudSync />
+
       <div className="card">
         <p style={{ marginTop: 0 }}>
-          Your data lives only in this browser, on this domain. Clearing site data erases it, so download a backup now
-          and then. You can also use it to move your log to another device.
+          <strong>Your data exists only on this phone.</strong> Deleting the app icon from the home screen, clearing
+          Safari data, or losing the phone erases it for good. Back up before any of those, and save the file outside
+          the phone (iCloud Drive works well).
         </p>
+        {loaded && (
+          <p className="msg" style={{ marginTop: 0 }}>
+            {info
+              ? `Last backup: ${new Date(info.at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}. ${Math.max(0, total - info.count)} new ${total - info.count === 1 ? "entry" : "entries"} since.`
+              : `No backup yet. ${total} ${total === 1 ? "entry is" : "entries are"} not backed up.`}
+          </p>
+        )}
         <div className="grid">
-          <button className="btn" onClick={exportJson}>
-            Download backup (JSON)
+          <button className="btn full" onClick={saveBackup} disabled={!file}>
+            Save backup
           </button>
           <button className="btn alt" onClick={exportCsv}>
             Export CSV
           </button>
-          <button className="btn alt full" onClick={() => fileRef.current?.click()}>
-            Restore from backup file
+          <button className="btn alt" onClick={() => fileRef.current?.click()}>
+            Restore backup
           </button>
         </div>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={importJson} />

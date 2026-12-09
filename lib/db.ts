@@ -18,3 +18,24 @@ db.version(2).stores({
 });
 
 export default db;
+
+// v3: sync bookkeeping. Every existing row gets a cloud id and is marked as
+// not yet pushed, so the first sync uploads everything already on the device.
+db.version(3)
+  .stores({
+    shifts: "++id, date, uuid, dirty",
+    expenses: "++id, date, uuid, dirty",
+  })
+  .upgrade(async (tx) => {
+    for (const name of ["shifts", "expenses"]) {
+      await tx
+        .table(name)
+        .toCollection()
+        .modify((row: Record<string, unknown>) => {
+          row.uuid = row.uuid ?? crypto.randomUUID();
+          row.dirty = 1;
+          row.deleted = 0;
+          row.updatedAt = Date.now();
+        });
+    }
+  });

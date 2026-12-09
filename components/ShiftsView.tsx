@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import db from "../lib/db";
+import { addShift, removeShift } from "../lib/data";
 import { useData } from "../lib/useData";
 import { clearActiveShift, startShift, useActiveShift, useNow } from "../lib/active";
 import { hours, km } from "../lib/stats";
@@ -53,7 +53,7 @@ export default function ShiftsView() {
       return;
     }
     const started = new Date(active.startedAt);
-    await db.shifts.add({
+    await addShift({
       date: iso(started),
       start: hhmm(started),
       end: hhmm(new Date()),
@@ -88,7 +88,7 @@ export default function ShiftsView() {
       setMsg("End odometer must be equal to or higher than the start odometer.");
       return;
     }
-    await db.shifts.add({
+    await addShift({
       date: manual.date,
       start: manual.start,
       end: manual.end,
@@ -104,7 +104,7 @@ export default function ShiftsView() {
 
   async function remove(id?: number) {
     if (id == null || !confirm("Delete this shift?")) return;
-    await db.shifts.delete(id);
+    await removeShift(id);
     await refresh();
   }
 

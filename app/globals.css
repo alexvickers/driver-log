@@ -278,3 +278,17 @@ details.card summary {
 details.card[open] summary {
   margin-bottom: 12px;
 }
+/* Append to app/globals.css */
+.banner.warn {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--neg);
+}
+.banner.warn span:last-child {
+  color: var(--acc);
+  white-space: nowrap;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

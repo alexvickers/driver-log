@@ -13,9 +13,8 @@ Platform dashboards show gross earnings. They don't show what a shift really pai
 - **Shift log:** start and end a shift with one tap, using the phone's clock. Enter the odometer when you start and end, plus earnings and tips. Distance, hours, and earnings per km and per hour are calculated automatically. Past shifts can be added manually.- **Expense log:** fuel, meals, coffee and energy drinks, maintenance, car wash, tolls, and other. Fuel entries also take liters, the odometer reading, and whether the tank was filled to full.
 - **Dashboard:** weekly, monthly, and all-time views with net profit, gross, expenses, distance, time driving, gross per km, net per hour, cost per km, spending on coffee and meals (total and per shift), and a net-profit chart.
 - **Fuel economy:** km per liter, the split between work and personal driving, and the estimated fuel cost of work driving (see below).
-- **Backup and restore:** export all data as JSON or CSV, and restore from a JSON file.
+- **Cloud sync and backup:** optional sign-in syncs your data to the cloud. Backup files (JSON, saved through the share sheet) and CSV export are also available, and a backup can be restored.
 - **Offline-first PWA:** installable on a phone's home screen and usable without a connection.
-- **Private by design:** all data stays in the browser. There is no account, no backend, and no tracking.
 
 ## How fuel economy works
 

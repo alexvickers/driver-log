@@ -26,6 +26,11 @@ export type Shift = {
   odoEnd: number;
   gross: number;
   tips: number;
+  // Sync bookkeeping, filled in by lib/data.ts and lib/sync.ts
+  uuid?: string; // id used in the cloud
+  dirty?: number; // 1 = changed locally and not pushed yet
+  deleted?: number; // 1 = soft-deleted, waiting to be pushed
+  updatedAt?: number; // epoch ms of the last local change
 };
 
 export type Expense = {
@@ -36,6 +41,11 @@ export type Expense = {
   liters: number;
   odometer?: number; // fuel entries: odometer at the pump
   fullTank?: boolean; // fuel entries: tank was filled to full
+  // Sync bookkeeping, filled in by lib/data.ts and lib/sync.ts
+  uuid?: string; // id used in the cloud
+  dirty?: number; // 1 = changed locally and not pushed yet
+  deleted?: number; // 1 = soft-deleted, waiting to be pushed
+  updatedAt?: number; // epoch ms of the last local change
 };
 
 /** A shift that has been started but not ended yet. Stored in the meta table. */

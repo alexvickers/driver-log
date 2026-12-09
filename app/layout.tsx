@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import ActiveBanner from "../components/ActiveBanner";
+import BackupReminder from "../components/BackupReminder";
 import Nav from "../components/Nav";
 import NoZoom from "../components/NoZoom";
 import RegisterSW from "../components/RegisterSW";
+import SyncManager from "../components/SyncManager";
 
 export const metadata: Metadata = {
   title: "Driver Log",
@@ -28,11 +30,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <main>
           <ActiveBanner />
+          <BackupReminder />
           {children}
         </main>
         <Nav />
         <NoZoom />
         <RegisterSW />
+        <SyncManager />
       </body>
     </html>
   );

@@ -6,6 +6,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-09
+
+### Added
+
+- Optional cloud sync with Supabase: sign in on the Backup tab and every change is saved locally first, then uploaded. The app still works offline and without an account.
+- Row-level security, so each user can only read and write their own rows.
+- Backup reminder banner when data isn't backed up, and a "Save backup" button that opens the iPhone share sheet (iCloud Drive, Files, AirDrop).
+- Request for persistent browser storage.
+- Dashboard chart showing every day of the period, with gross above the line, expenses below it, and net as a marker.
+- Pinch-to-zoom and double-tap zoom are disabled.
+
+### Changed
+
+- Database schema v3: every entry has a cloud id and sync flags. Existing entries are uploaded on the first sync.
+- Deleting an entry is now a soft delete until the deletion has synced.
+- The Backup tab now explains what erases local data.
+
+### Fixed
+
+- Missing padding on the fuel economy placeholder card.
+- Date and time inputs overflowing their columns and being taller than other fields on iOS Safari.
+
 ## [0.4.0] - 2026-12-01
 
 ### Added
@@ -17,12 +39,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- Dashboard chart now shows every day of the period, with gross above the line, expenses below it, and net as a marker, plus a tooltip.
-- Pinch-to-zoom and double-tap zoom are disabled, so the app doesn't zoom by accident.
-
-### Fixed
-
-- Missing padding on the fuel economy placeholder card.
+- Shifts are now started with the current odometer and ended with the final odometer, earnings, and tips.
+- The manual shift form moved under "Add a past shift manually", for shifts that weren't logged live.
 
 ## [0.3.0] - 2026-11-28
 
@@ -34,11 +52,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - README rewritten: current features, how fuel economy works, an updated roadmap, and a note on how the app was built.
-
-### Fixed
-
-- Date and time inputs overflowing their columns on iOS Safari.
-- Date and time inputs being slightly taller than the other form fields.
 
 ## [0.2.0] - 2026-11-27
 
@@ -59,7 +72,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Backup and restore as JSON, and CSV export.
 - Installable, offline-capable PWA with all data stored locally in the browser.
 
-[Unreleased]: https://github.com/alexvickers/driver-log/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/alexvickers/driver-log/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/alexvickers/driver-log/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/alexvickers/driver-log/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/alexvickers/driver-log/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/alexvickers/driver-log/compare/v0.1.0...v0.2.0

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import db from "../lib/db";
+import { addExpense, removeExpense } from "../lib/data";
 import { useData } from "../lib/useData";
 import { brDate, money, nf, parseNum, today } from "../lib/format";
 import { CATEGORIES, type Category } from "../lib/types";
@@ -24,7 +24,7 @@ export default function ExpensesView() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    await db.expenses.add({
+    await addExpense({
       date: f.date,
       cat: f.cat as Category,
       amount: parseNum(f.amount),
@@ -38,7 +38,7 @@ export default function ExpensesView() {
 
   async function remove(id?: number) {
     if (id == null || !confirm("Delete this expense?")) return;
-    await db.expenses.delete(id);
+    await removeExpense(id);
     await refresh();
   }
 

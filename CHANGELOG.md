@@ -17,8 +17,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- Shifts are now started with the current odometer and ended with the final odometer, earnings, and tips.
-- The manual shift form moved under "Add a past shift manually", for shifts that weren't logged live.
+- Dashboard chart now shows every day of the period, with gross above the line, expenses below it, and net as a marker, plus a tooltip.
+- Pinch-to-zoom and double-tap zoom are disabled, so the app doesn't zoom by accident.
+
+### Fixed
+
+- Missing padding on the fuel economy placeholder card.
 
 ## [0.3.0] - 2026-11-28
 

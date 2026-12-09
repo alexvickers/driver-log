@@ -43,23 +43,79 @@ export function summarize(shifts: Shift[], expenses: Expense[], p: Period) {
   };
 }
 
-export function buckets(shifts: Shift[], expenses: Expense[], p: Period) {
-  const from = periodStart(p);
+export type SeriesPoint = {
+  key: string; // YYYY-MM-DD, or YYYY-MM for the all-time view
+  label: string; // short axis label
+  title: string; // full label for the tooltip
+  gross: number; // earnings plus tips
+  spent: number; // expenses (positive number)
+  net: number;
+};
+
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * One point for every day of the period (Monday to Sunday for the week, every
+ * day of the month), or every month since the first entry for all time.
+ * Days without entries are included with zeros.
+ */
+export function series(shifts: Shift[], expenses: Expense[], p: Period): SeriesPoint[] {
   const keyOf = (date: string) => (p === "all" ? date.slice(0, 7) : date);
-  const map: Record<string, number> = {};
-  shifts
-    .filter((s) => s.date >= from)
-    .forEach((s) => (map[keyOf(s.date)] = (map[keyOf(s.date)] || 0) + s.gross + s.tips));
-  expenses
-    .filter((e) => e.date >= from)
-    .forEach((e) => (map[keyOf(e.date)] = (map[keyOf(e.date)] || 0) - e.amount));
-  return Object.keys(map)
-    .sort()
-    .map((key) => ({
-      key,
-      label: p === "all" ? key.slice(2) : key.slice(8),
-      net: Math.round(map[key] * 100) / 100,
-    }));
+  const gross: Record<string, number> = {};
+  const spent: Record<string, number> = {};
+  shifts.forEach((s) => (gross[keyOf(s.date)] = (gross[keyOf(s.date)] || 0) + s.gross + s.tips));
+  expenses.forEach((e) => (spent[keyOf(e.date)] = (spent[keyOf(e.date)] || 0) + e.amount));
+
+  const now = new Date();
+  const keys: string[] = [];
+
+  if (p === "week") {
+    const d = new Date(now);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // Monday
+    for (let i = 0; i < 7; i++) {
+      keys.push(iso(d));
+      d.setDate(d.getDate() + 1);
+    }
+  } else if (p === "month") {
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    const days = new Date(y, m + 1, 0).getDate();
+    for (let i = 1; i <= days; i++) keys.push(iso(new Date(y, m, i)));
+  } else {
+    const used = [...Object.keys(gross), ...Object.keys(spent)].sort();
+    if (!used.length) return [];
+    let [y, m] = used[0].split("-").map(Number);
+    const endY = now.getFullYear();
+    const endM = now.getMonth() + 1;
+    while (y < endY || (y === endY && m <= endM)) {
+      keys.push(`${y}-${String(m).padStart(2, "0")}`);
+      m++;
+      if (m > 12) {
+        m = 1;
+        y++;
+      }
+    }
+  }
+
+  return keys.map((key, i) => {
+    const g = gross[key] || 0;
+    const sp = spent[key] || 0;
+    let label: string;
+    let title: string;
+    if (p === "all") {
+      const [y, m] = key.split("-").map(Number);
+      label = `${String(m).padStart(2, "0")}/${String(y).slice(2)}`;
+      title = `${MONTHS[m - 1]} ${y}`;
+    } else {
+      const [y, m, d] = key.split("-").map(Number);
+      const weekday = WEEKDAYS[(new Date(y, m - 1, d).getDay() + 6) % 7];
+      label = p === "week" ? weekday : String(i + 1);
+      title = `${weekday} ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}`;
+    }
+    return { key, label, title, gross: round2(g), spent: round2(sp), net: round2(g - sp) };
+  });
 }
 
 type Interval = {

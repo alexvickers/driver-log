@@ -78,6 +78,18 @@ Next:
 - Maintenance reminders based on odometer readings
 - Unit tests for the stats logic
 
+Backlog:
+
+- Accessibility pass toward WCAG 2.2 AA: in-app text size setting, an optional pinch-zoom toggle, larger touch targets, a data-table alternative for the chart, contrast and reduced-motion checks, and screen reader testing
+- Dashboard: cumulative net line with the weekly target drawn on it
+- Dashboard: net per hour by weekday, averaged across all shifts
+- Dashboard: net per hour for each shift
+
+Future plans:
+
+- A native app (React Native or similar) with GPS trip tracking. A web app can't track location reliably in the background, so this needs a proper native build.
+- Optional cloud sync and login
+
 Version 2:
 
 - A native app (React Native or similar) with GPS trip tracking. A web app can't track location reliably in the background, so this needs a proper native build.

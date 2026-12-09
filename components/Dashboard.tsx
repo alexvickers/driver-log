@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useData } from "../lib/useData";
-import { buckets, fuelStats, periodStart, summarize, type Period } from "../lib/stats";
+import { series, fuelStats, periodStart, summarize, type Period } from "../lib/stats";
 import { hm, money, nf } from "../lib/format";
 import type { Category } from "../lib/types";
 import ProfitChart from "./ProfitChart";
@@ -17,7 +17,7 @@ export default function Dashboard() {
   const { shifts, expenses } = useData();
   const [period, setPeriod] = useState<Period>("week");
   const s = summarize(shifts, expenses, period);
-  const data = buckets(shifts, expenses, period);
+  const data = series(shifts, expenses, period);
   const fuel = fuelStats(shifts, expenses, period);
 
   const from = periodStart(period);
@@ -89,13 +89,15 @@ export default function Dashboard() {
           </div>
         </>
       ) : (
-        <div className="card empty">
-          Add fuel expenses with the odometer reading and tick &ldquo;Filled to full&rdquo; on at least two of
-          them to see fuel economy and the work vs. personal split.
+        <div className="card">
+          <div className="empty">
+            Add fuel expenses with the odometer reading and tick &ldquo;Filled to full&rdquo; on at least two of
+            them to see fuel economy and the work vs. personal split.
+          </div>
         </div>
       )}
 
-      <h2>Net by {period === "all" ? "month" : "day"}</h2>
+      <h2>Gross and expenses by {period === "all" ? "month" : "day"}</h2>
       <div className="card">
         <ProfitChart data={data} />
       </div>

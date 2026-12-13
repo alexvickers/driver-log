@@ -1,4 +1,5 @@
 import db from "./db";
+import { uuid } from "./uuid";
 import { DATA_EVENT } from "./events";
 import type { Expense, Shift } from "./types";
 
@@ -7,7 +8,7 @@ export type NewShift = Omit<Shift, SyncFields>;
 export type NewExpense = Omit<Expense, SyncFields>;
 
 const stamp = () => ({
-  uuid: crypto.randomUUID(),
+  uuid: uuid(),
   dirty: 1,
   deleted: 0,
   updatedAt: Date.now(),

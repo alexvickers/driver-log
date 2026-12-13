@@ -9,6 +9,8 @@ import { brDate, hhmm, hm, hms, iso, money, nf, parseNum, today } from "../lib/f
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const EMPTY_END = { o2: "", gross: "", tips: "" };
+const failMsg = (err: unknown) =>
+  `Couldn't save the shift: ${err instanceof Error ? err.message : String(err)}`;
 const EMPTY_MANUAL = { date: "", gross: "", start: "", end: "", o1: "", o2: "", tips: "" };
 
 export default function ShiftsView() {
@@ -20,6 +22,8 @@ export default function ShiftsView() {
   const [endForm, setEndForm] = useState(EMPTY_END);
   const [manual, setManual] = useState(EMPTY_MANUAL);
   const [msg, setMsg] = useState("");
+  const [manualMsg, setManualMsg] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     setManual((p) => ({ ...p, date: today() }));
@@ -42,10 +46,18 @@ export default function ShiftsView() {
 
   async function end(e: FormEvent) {
     e.preventDefault();
-    if (!active) return;
+    if (!active || busy) return;
+    if (!endForm.o2.trim()) {
+      setMsg("Enter the current odometer reading.");
+      return;
+    }
+    if (!endForm.gross.trim()) {
+      setMsg("Enter your gross earnings (0 if none).");
+      return;
+    }
     const odoEnd = parseNum(endForm.o2);
     if (odoEnd < active.odoStart) {
-      setMsg("End odometer must be equal to or higher than the start odometer.");
+      setMsg(`End odometer must be equal to or higher than the start odometer (${nf(active.odoStart, 0)} km).`);
       return;
     }
     if (Date.now() - active.startedAt >= DAY_MS) {
@@ -53,19 +65,27 @@ export default function ShiftsView() {
       return;
     }
     const started = new Date(active.startedAt);
-    await addShift({
-      date: iso(started),
-      start: hhmm(started),
-      end: hhmm(new Date()),
-      odoStart: active.odoStart,
-      odoEnd,
-      gross: parseNum(endForm.gross),
-      tips: parseNum(endForm.tips),
-    });
-    await clearActiveShift();
-    await refresh();
-    setEndForm(EMPTY_END);
-    setMsg("Shift saved.");
+    setBusy(true);
+    setMsg("Saving…");
+    try {
+      await addShift({
+        date: iso(started),
+        start: hhmm(started),
+        end: hhmm(new Date()),
+        odoStart: active.odoStart,
+        odoEnd,
+        gross: parseNum(endForm.gross),
+        tips: parseNum(endForm.tips),
+      });
+      await clearActiveShift();
+      await refresh();
+      setEndForm(EMPTY_END);
+      setMsg("Shift saved.");
+    } catch (err) {
+      setMsg(failMsg(err));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function discard() {
@@ -82,24 +102,47 @@ export default function ShiftsView() {
 
   async function addManual(e: FormEvent) {
     e.preventDefault();
+    if (busy) return;
+    const missing = (
+      [
+        ["date", "the date"],
+        ["gross", "gross earnings"],
+        ["start", "the start time"],
+        ["end", "the end time"],
+        ["o1", "the start odometer"],
+        ["o2", "the end odometer"],
+      ] as const
+    ).find(([k]) => !manual[k].trim());
+    if (missing) {
+      setManualMsg(`Enter ${missing[1]}.`);
+      return;
+    }
     const o1 = parseNum(manual.o1);
     const o2 = parseNum(manual.o2);
     if (o2 < o1) {
-      setMsg("End odometer must be equal to or higher than the start odometer.");
+      setManualMsg("End odometer must be equal to or higher than the start odometer.");
       return;
     }
-    await addShift({
-      date: manual.date,
-      start: manual.start,
-      end: manual.end,
-      odoStart: o1,
-      odoEnd: o2,
-      gross: parseNum(manual.gross),
-      tips: parseNum(manual.tips),
-    });
-    await refresh();
-    setMsg("Shift saved.");
-    setManual({ ...EMPTY_MANUAL, date: manual.date });
+    setBusy(true);
+    setManualMsg("Saving…");
+    try {
+      await addShift({
+        date: manual.date,
+        start: manual.start,
+        end: manual.end,
+        odoStart: o1,
+        odoEnd: o2,
+        gross: parseNum(manual.gross),
+        tips: parseNum(manual.tips),
+      });
+      await refresh();
+      setManualMsg("Shift saved.");
+      setManual({ ...EMPTY_MANUAL, date: manual.date });
+    } catch (err) {
+      setManualMsg(failMsg(err));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function remove(id?: number) {
@@ -144,7 +187,7 @@ export default function ShiftsView() {
             </div>
           </div>
           <div className="card" style={{ marginTop: 10 }}>
-            <form onSubmit={end}>
+            <form onSubmit={end} noValidate>
               <label>
                 Odometer now (km)
                 <input inputMode="decimal" value={endForm.o2} onChange={setEnd("o2")} required />
@@ -163,7 +206,7 @@ export default function ShiftsView() {
                 Tips (R$)
                 <input inputMode="decimal" placeholder="0,00" value={endForm.tips} onChange={setEnd("tips")} />
               </label>
-              <button className="btn full" type="submit">
+              <button className="btn full" type="submit" disabled={busy}>
                 End shift
               </button>
               <button className="btn alt full" type="button" onClick={discard}>
@@ -182,7 +225,7 @@ export default function ShiftsView() {
 
       <details className="card" style={{ marginTop: 14 }}>
         <summary>Add a past shift manually</summary>
-        <form onSubmit={addManual}>
+        <form onSubmit={addManual} noValidate>
           <label>
             Date
             <input type="date" value={manual.date} onChange={setMan("date")} required />
@@ -211,9 +254,14 @@ export default function ShiftsView() {
             Tips (R$)
             <input inputMode="decimal" placeholder="0,00" value={manual.tips} onChange={setMan("tips")} />
           </label>
-          <button className="btn full" type="submit">
+          <button className="btn full" type="submit" disabled={busy}>
             Save shift
           </button>
+          {manualMsg && (
+            <div className="msg full" role="status">
+              {manualMsg}
+            </div>
+          )}
         </form>
       </details>
 

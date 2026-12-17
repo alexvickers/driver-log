@@ -1,9 +1,27 @@
-const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const pad = (n: number) => String(n).padStart(2, "0");
 
+// Set by the language provider. Amounts are always in reais; only the
+// separators change (R$ 1.234,56 in Portuguese, R$1,234.56 in English).
+let locale = "en-GB";
+let brl = new Intl.NumberFormat(locale, { style: "currency", currency: "BRL" });
+const nfCache = new Map<number, Intl.NumberFormat>();
+
+export function setFormatLocale(next: string) {
+  if (next === locale) return;
+  locale = next;
+  brl = new Intl.NumberFormat(locale, { style: "currency", currency: "BRL" });
+  nfCache.clear();
+}
+
 export const money = (n: number) => brl.format(n || 0);
-export const nf = (n: number, d = 1) =>
-  new Intl.NumberFormat("pt-BR", { maximumFractionDigits: d }).format(n || 0);
+export const nf = (n: number, d = 1) => {
+  let f = nfCache.get(d);
+  if (!f) {
+    f = new Intl.NumberFormat(locale, { maximumFractionDigits: d });
+    nfCache.set(d, f);
+  }
+  return f.format(n || 0);
+};
 export const iso = (d: Date) =>
   `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export const today = () => iso(new Date());

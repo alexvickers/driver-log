@@ -1,9 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useI18n } from "../lib/i18n";
 import { runSync, signIn, signOut, useSyncStatus } from "../lib/sync";
 
 export default function CloudSync() {
+  const { t, locale } = useI18n();
+  const ts = t.sync;
   const s = useSyncStatus();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -18,7 +21,7 @@ export default function CloudSync() {
       await signIn(email.trim(), password);
       setPassword("");
     } catch (x) {
-      setErr(x instanceof Error ? x.message : "Could not sign in.");
+      setErr(x instanceof Error ? x.message : ts.signInFailed);
     } finally {
       setBusy(false);
     }
@@ -27,8 +30,8 @@ export default function CloudSync() {
   if (!s.configured) {
     return (
       <div className="card" style={{ marginBottom: 10 }}>
-        <strong>Cloud sync</strong>
-        <p className="msg">Not configured. Add the Supabase variables and redeploy to turn it on.</p>
+        <strong>{ts.title}</strong>
+        <p className="msg">{ts.notConfigured}</p>
       </div>
     );
   }
@@ -38,13 +41,13 @@ export default function CloudSync() {
   if (!s.email) {
     return (
       <div className="card" style={{ marginBottom: 10 }}>
-        <strong>Cloud sync</strong>
+        <strong>{ts.title}</strong>
         <p className="msg" style={{ marginTop: 4 }}>
-          Sign in to keep your data safe in the cloud and on every device. Until then it exists only on this phone.
+          {ts.pitch}
         </p>
         <form onSubmit={submit}>
           <label className="full">
-            Email
+            {ts.email}
             <input
               type="email"
               autoComplete="username"
@@ -55,7 +58,7 @@ export default function CloudSync() {
             />
           </label>
           <label className="full">
-            Password
+            {ts.password}
             <input
               type="password"
               autoComplete="current-password"
@@ -65,7 +68,7 @@ export default function CloudSync() {
             />
           </label>
           <button className="btn full" type="submit" disabled={busy}>
-            {busy ? "Signing in…" : "Sign in"}
+            {busy ? ts.signingIn : ts.signIn}
           </button>
         </form>
         {err && (
@@ -79,18 +82,18 @@ export default function CloudSync() {
 
   return (
     <div className="card" style={{ marginBottom: 10 }}>
-      <strong>Cloud sync</strong>
+      <strong>{ts.title}</strong>
       <p className="msg" style={{ marginTop: 4 }}>
-        Signed in as {s.email}.{" "}
+        {ts.signedInAs(s.email)}{" "}
         {s.syncing
-          ? "Syncing…"
+          ? ts.syncing
           : s.error
-            ? "Last sync failed."
+            ? ts.lastFailed
             : s.pending > 0
-              ? `${s.pending} ${s.pending === 1 ? "change" : "changes"} waiting to upload.`
+              ? ts.pending(s.pending)
               : s.lastSync
-                ? `All changes saved to the cloud (${new Date(s.lastSync).toLocaleTimeString("en-GB", { timeStyle: "short" })}).`
-                : "Checking…"}
+                ? ts.allSaved(new Date(s.lastSync).toLocaleTimeString(locale, { timeStyle: "short" }))
+                : ts.checking}
       </p>
       {s.error && (
         <div className="msg" role="alert">
@@ -99,10 +102,10 @@ export default function CloudSync() {
       )}
       <div className="grid">
         <button className="btn alt" onClick={() => void runSync()} disabled={s.syncing}>
-          Sync now
+          {ts.syncNow}
         </button>
         <button className="btn alt" onClick={() => void signOut()}>
-          Sign out
+          {ts.signOut}
         </button>
       </div>
     </div>

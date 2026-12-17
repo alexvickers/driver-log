@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Brazilian Portuguese version of the whole app. It's picked automatically from the phone's language: Portuguese if the phone is set to Portuguese, English for everything else.
+- Language setting on the Backup tab (Automatic, English, Português). The choice is saved on the device.
+
+### Changed
+
+- Numbers, amounts and dates follow the app's language: R$ 1.234,56 in Portuguese, R$1,234.56 in English. Amounts are still in reais in both.
+- Chart weekday and month names, expense categories and confirmation prompts are translated too.
+
 ### Fixed
 
 - "End shift" and "Save shift" (manual entry) doing nothing on iPhone. Saving no longer depends on `crypto.randomUUID`, which older iOS Safari versions don't have, so the save no longer fails silently there.

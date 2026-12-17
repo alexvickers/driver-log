@@ -5,11 +5,13 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { BACKUP_EVENT, countEntries, getBackupInfo } from "../lib/backup";
 import { DATA_EVENT } from "../lib/events";
+import { useI18n } from "../lib/i18n";
 import { useSyncStatus } from "../lib/sync";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export default function BackupReminder() {
+  const { t } = useI18n();
   const path = (usePathname() || "/").replace(/(.)\/$/, "$1");
   const sync = useSyncStatus();
   const [state, setState] = useState({ show: false, total: 0, never: true });
@@ -43,11 +45,9 @@ export default function BackupReminder() {
   return (
     <Link href="/backup" className="banner warn">
       <span>
-        {state.never
-          ? `None of your ${state.total} entries are backed up. They exist only on this phone.`
-          : "You have entries that aren't in your last backup."}
+        {state.never ? t.banner.neverBackedUp(state.total) : t.banner.notInLastBackup}
       </span>
-      <span>Back up →</span>
+      <span>{t.banner.backUp}</span>
     </Link>
   );
 }

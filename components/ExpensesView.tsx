@@ -4,12 +4,15 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { addExpense, removeExpense } from "../lib/data";
 import { useData } from "../lib/useData";
 import { brDate, money, nf, parseNum, today } from "../lib/format";
+import { useI18n } from "../lib/i18n";
 import { CATEGORIES, type Category } from "../lib/types";
 
 const EMPTY = { date: "", amount: "", cat: "fuel", liters: "", odo: "", full: true };
 type TextField = "date" | "amount" | "cat" | "liters" | "odo";
 
 export default function ExpensesView() {
+  const { t } = useI18n();
+  const te = t.expenses;
   const { expenses, refresh } = useData();
   const [f, setF] = useState(EMPTY);
 
@@ -37,7 +40,7 @@ export default function ExpensesView() {
   }
 
   async function remove(id?: number) {
-    if (id == null || !confirm("Delete this expense?")) return;
+    if (id == null || !confirm(te.confirmDelete)) return;
     await removeExpense(id);
     await refresh();
   }
@@ -46,23 +49,23 @@ export default function ExpensesView() {
 
   return (
     <>
-      <h1>Expenses</h1>
+      <h1>{te.title}</h1>
       <div className="card">
         <form onSubmit={submit}>
           <label>
-            Date
+            {t.common.date}
             <input type="date" value={f.date} onChange={set("date")} required />
           </label>
           <label>
-            Amount (R$)
-            <input inputMode="decimal" placeholder="0,00" value={f.amount} onChange={set("amount")} required />
+            {te.amount}
+            <input inputMode="decimal" placeholder={t.common.zeroMoney} value={f.amount} onChange={set("amount")} required />
           </label>
           <label>
-            Category
+            {te.category}
             <select value={f.cat} onChange={set("cat")}>
               {(Object.keys(CATEGORIES) as Category[]).map((c) => (
                 <option key={c} value={c}>
-                  {CATEGORIES[c]}
+                  {t.categories[c]}
                 </option>
               ))}
             </select>
@@ -70,11 +73,11 @@ export default function ExpensesView() {
           {isFuel && (
             <>
               <label>
-                Liters
+                {te.liters}
                 <input inputMode="decimal" placeholder="0" value={f.liters} onChange={set("liters")} />
               </label>
               <label>
-                Odometer (km)
+                {te.odometer}
                 <input inputMode="decimal" value={f.odo} onChange={set("odo")} />
               </label>
               <label
@@ -87,36 +90,33 @@ export default function ExpensesView() {
                   onChange={(e) => setF((p) => ({ ...p, full: e.target.checked }))}
                   style={{ width: "auto" }}
                 />
-                Filled to full
+                {te.filledToFull}
               </label>
             </>
           )}
           <button className="btn full" type="submit">
-            Save expense
+            {te.save}
           </button>
         </form>
         {isFuel && (
-          <div className="msg">
-            Liters, odometer, and &ldquo;Filled to full&rdquo; are needed for fuel economy. Untick the box when you
-            didn&rsquo;t fill the tank.
-          </div>
+          <div className="msg">{te.fuelHint}</div>
         )}
       </div>
-      <h2>History</h2>
+      <h2>{t.common.history}</h2>
       <div className="card">
-        {list.length === 0 && <div className="empty">No expenses yet. Log fuel, tolls or maintenance above.</div>}
+        {list.length === 0 && <div className="empty">{te.empty}</div>}
         {list.map((x) => (
           <div className="row" key={x.id}>
             <div>
               {brDate(x.date)}
               <small>
-                {CATEGORIES[x.cat]}
+                {t.categories[x.cat] ?? x.cat}
                 {x.liters ? ` · ${nf(x.liters)} L` : ""}
                 {x.odometer ? ` · ${nf(x.odometer, 0)} km` : ""}
-                {x.cat === "fuel" && x.fullTank ? " · full tank" : ""}
+                {x.cat === "fuel" && x.fullTank ? ` · ${te.fullTank}` : ""}
               </small>
               <button className="del" onClick={() => remove(x.id)}>
-                Delete
+                {t.common.delete}
               </button>
             </div>
             <div className="r">{money(x.amount)}</div>

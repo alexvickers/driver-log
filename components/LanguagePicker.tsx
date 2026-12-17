@@ -1,5 +1,6 @@
 "use client";
 
+import { Languages } from "lucide-react";
 import { useI18n, type LangPref } from "../lib/i18n";
 
 export default function LanguagePicker() {
@@ -12,7 +13,10 @@ export default function LanguagePicker() {
 
   return (
     <>
-      <h2>{t.language.title}</h2>
+      <h2>
+        <Languages size={18} aria-hidden />
+        {t.language.title}
+      </h2>
       <div className="seg" role="group" aria-label={t.language.title}>
         {options.map(([value, label]) => (
           <button key={value} type="button" aria-pressed={pref === value} onClick={() => setPref(value)}>

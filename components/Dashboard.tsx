@@ -42,27 +42,27 @@ export default function Dashboard() {
   const spentOn = (cat: Category) =>
     expenses.filter((e) => e.cat === cat && e.date >= from).reduce((a, e) => a + e.amount, 0);
 
-  const stats: [string, string][] = [
-    [d.gross, money(s.gross)],
-    [d.expenses, money(s.spent)],
-    [d.distance, `${nf(s.distance)} km`],
-    [d.timeDriving, hm(s.time)],
-    [d.grossPerKm, s.grossPerKm == null ? "–" : money(s.grossPerKm)],
-    [d.netPerHour, s.netPerHour == null ? "–" : money(s.netPerHour)],
-    [d.costPerKm, s.costPerKm == null ? "–" : money(s.costPerKm)],
-    [d.shifts, String(s.shifts)],
-    [d.caffeine, money(spentOn("caffeine"))],
-    [d.caffeinePerShift, s.shifts ? money(spentOn("caffeine") / s.shifts) : "–"],
-    [d.meals, money(spentOn("food"))],
-    [d.mealsPerShift, s.shifts ? money(spentOn("food") / s.shifts) : "–"],
+  const stats: [string, string, LucideIcon][] = [
+    [d.gross, money(s.gross), Wallet],
+    [d.expenses, money(s.spent), Receipt],
+    [d.distance, `${nf(s.distance)} km`, Route],
+    [d.timeDriving, hm(s.time), Clock],
+    [d.grossPerKm, s.grossPerKm == null ? "–" : money(s.grossPerKm), Gauge],
+    [d.netPerHour, s.netPerHour == null ? "–" : money(s.netPerHour), Coins],
+    [d.costPerKm, s.costPerKm == null ? "–" : money(s.costPerKm), Wrench],
+    [d.shifts, String(s.shifts), CalendarCheck],
+    [d.caffeine, money(spentOn("caffeine")), Coffee],
+    [d.caffeinePerShift, s.shifts ? money(spentOn("caffeine") / s.shifts) : "–", Coffee],
+    [d.meals, money(spentOn("food")), UtensilsCrossed],
+    [d.mealsPerShift, s.shifts ? money(spentOn("food") / s.shifts) : "–", UtensilsCrossed],
   ];
 
   const fuelCards: [string, string, LucideIcon][] = fuel
     ? [
-        [d.fuelEconomy, `${nf(fuel.kmPerL)} km/l`],
-        [d.fuelCostOfWork, money(s.distance * fuel.costPerKm)],
-        [d.workShare, `${nf(fuel.workShare * 100, 0)}%`],
-        [d.personalKm, `${nf(fuel.personalKm)} km`],
+        [d.fuelEconomy, `${nf(fuel.kmPerL)} km/l`, Fuel],
+        [d.fuelCostOfWork, money(s.distance * fuel.costPerKm), Coins],
+        [d.workShare, `${nf(fuel.workShare * 100, 0)}%`, Percent],
+        [d.personalKm, `${nf(fuel.personalKm)} km`, User],
       ]
     : [];
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
-import { FileSpreadsheet, HardDriveDownload, ShieldAlert, Upload } from "lucide-react";
+import { DatabaseBackup, FileSpreadsheet, HardDriveDownload, ShieldAlert, Upload } from "lucide-react";
 import CloudSync from "./CloudSync";
 import { useI18n } from "../lib/i18n";
 import { replaceAllData } from "../lib/data";
@@ -119,7 +119,10 @@ export default function BackupView() {
 
   return (
     <>
-      <h2>{tb.title}</h2>
+      <h2>
+        <DatabaseBackup size={18} aria-hidden />
+        {tb.title}
+      </h2>
 
       <CloudSync />
 

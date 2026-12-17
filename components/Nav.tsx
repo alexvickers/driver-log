@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useI18n } from "../lib/i18n";
-import { Car, DatabaseBackup, LayoutDashboard, Receipt } from "lucide-react";
+import { Car, LayoutDashboard, Receipt, Settings } from "lucide-react";
 
 const items = [
   { href: "/", key: "dashboard", Icon: LayoutDashboard },
   { href: "/shifts", key: "shifts", Icon: Car },
   { href: "/expenses", key: "expenses", Icon: Receipt },
-  { href: "/settings", key: "settings", Icon: DatabaseBackup },
+  { href: "/settings", key: "settings", Icon: Settings },
 ] as const;
 
 export default function Nav() {

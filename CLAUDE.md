@@ -30,7 +30,7 @@ There are no tests yet. Adding them is on the roadmap (Vitest on `lib/stats.ts`)
 ## Architecture
 
 ```
-app/            Routes: / (dashboard), /shifts, /expenses, /backup; layout.tsx
+app/            Routes: / (dashboard), /shifts, /expenses, /settings (/backup redirects there); layout.tsx
 components/     Views and shared UI (Dashboard, ShiftsView, ExpensesView, BackupView,
                 CloudSync, SyncManager, ActiveBanner, BackupReminder, ProfitChart, Nav,
                 NoZoom, RegisterSW)
@@ -43,7 +43,8 @@ lib/events.ts   DATA_EVENT (local change), SYNC_EVENT (remote changes applied)
 lib/stats.ts    Calculations: hours, summarize, series (chart), fuel intervals
 lib/active.ts   Open-shift state and live timer
 lib/backup.ts   Backup file creation, share sheet, backup info
-lib/format.ts   BRL currency, pt-BR numbers, dates, parsing
+lib/format.ts   BRL currency, locale-aware numbers, dates, parsing
+lib/i18n/       en.ts (source strings, typed) and pt.ts; LanguageProvider + useI18n()
 supabase/schema.sql   Cloud schema (tables, trigger, RLS) plus grants
 ```
 
@@ -66,7 +67,8 @@ Full-tank method. Between two fuel entries marked "filled to full" that have an 
 
 ## Conventions
 
-- Currency is BRL, numbers and dates in pt-BR formats (`lib/format.ts`). UI text is in English. Decimal input accepts comma or dot.
+- UI text is in English and Brazilian Portuguese. Never hardcode visible text: add it to `lib/i18n/en.ts` and `lib/i18n/pt.ts` and read it with `useI18n()`. The language comes from the device (any `pt` locale gets Portuguese, else English) unless overridden in Settings.
+- Currency is always BRL; number and date formats follow the language (`pt-BR` or `en-GB`, see `lib/format.ts`). Decimal input accepts comma or dot.
 - Mobile first. The main device is an iPhone. Test layout on iOS Safari: date and time inputs need explicit height and `minmax(0, 1fr)` grid columns. All inputs are 46px tall and 16px font (smaller triggers iOS zoom).
 - Pinch zoom is disabled on purpose (viewport settings, `touch-action`, and `NoZoom` for iOS). An accessibility pass is planned to compensate (see roadmap), so don't claim WCAG compliance until it is done and tested.
 - Charts and colors must work in light and dark mode through the CSS tokens.

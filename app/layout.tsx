@@ -3,6 +3,7 @@ import "./globals.css";
 import ActiveBanner from "../components/ActiveBanner";
 import BackupReminder from "../components/BackupReminder";
 import Nav from "../components/Nav";
+import { LanguageProvider } from "../lib/i18n";
 import NoZoom from "../components/NoZoom";
 import RegisterSW from "../components/RegisterSW";
 import SyncManager from "../components/SyncManager";
@@ -28,12 +29,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <main>
-          <ActiveBanner />
-          <BackupReminder />
-          {children}
-        </main>
-        <Nav />
+        <LanguageProvider>
+          <main>
+            <ActiveBanner />
+            <BackupReminder />
+            {children}
+          </main>
+          <Nav />
+        </LanguageProvider>
         <NoZoom />
         <RegisterSW />
         <SyncManager />

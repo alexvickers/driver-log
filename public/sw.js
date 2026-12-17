@@ -1,5 +1,5 @@
-const CACHE = "driverlog-v1";
-const PRECACHE = ["/", "/shifts/", "/expenses/", "/backup/", "/manifest.webmanifest", "/icon-192.png"];
+const CACHE = "driverlog-v2";
+const PRECACHE = ["/", "/shifts/", "/expenses/", "/settings/", "/manifest.webmanifest", "/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(

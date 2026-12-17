@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Brazilian Portuguese version of the whole app. It's picked automatically from the phone's language: Portuguese if the phone is set to Portuguese, English for everything else.
+- Language setting (Automatic, English, Português) in Settings. The choice is saved on the device.
+
+### Changed
+
+- The Backup tab is now Settings ("Ajustes" in Portuguese). Backup and cloud sync are one section inside it, next to Language. The old `/backup` address redirects to `/settings`.
+- Numbers, amounts and dates follow the app's language: R$ 1.234,56 in Portuguese, R$1,234.56 in English. Amounts are still in reais in both.
+- Chart weekday and month names, expense categories and confirmation prompts are translated too.
+
+### Fixed
+
+- "End shift" and "Save shift" (manual entry) doing nothing on iPhone. Saving no longer depends on `crypto.randomUUID`, which older iOS Safari versions don't have, so the save no longer fails silently there.
+- Shift forms now check the fields themselves and show a message ("Enter the current odometer reading.", etc.) instead of relying on the browser's required-field check, which iOS Safari can block without any visible feedback.
+- If saving a shift fails for any other reason, the error is shown under the form. The buttons are disabled while saving, so repeated taps can't create duplicates.
+- The manual entry form shows its messages right under its own button.
+
 ## [0.5.0] - 2026-12-09
 
 ### Added

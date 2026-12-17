@@ -54,10 +54,10 @@ export async function prepareBackup(): Promise<File> {
 }
 
 /** Opens the share sheet (Save to Files, iCloud Drive, AirDrop, email...) or downloads the file. */
-export async function shareOrDownload(file: File): Promise<"shared" | "downloaded" | "cancelled"> {
+export async function shareOrDownload(file: File, title: string): Promise<"shared" | "downloaded" | "cancelled"> {
   if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: "Driver Log backup" });
+      await navigator.share({ files: [file], title });
       return "shared";
     } catch (err) {
       if ((err as DOMException)?.name === "AbortError") return "cancelled";

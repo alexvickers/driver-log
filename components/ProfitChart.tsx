@@ -2,6 +2,7 @@
 
 import { Bar, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { money, nf } from "../lib/format";
+import { useI18n } from "../lib/i18n";
 import type { SeriesPoint } from "../lib/stats";
 
 type Row = SeriesPoint & { spentNeg: number };
@@ -12,6 +13,7 @@ type TipProps = {
 };
 
 function ChartTooltip({ active, payload }: TipProps) {
+  const { t } = useI18n();
   const d = payload?.[0]?.payload;
   if (!active || !d) return null;
   return (
@@ -27,9 +29,15 @@ function ChartTooltip({ active, payload }: TipProps) {
       }}
     >
       <div style={{ fontWeight: 700, marginBottom: 4 }}>{d.title}</div>
-      <div>Gross: {money(d.gross)}</div>
-      <div>Expenses: {money(d.spent)}</div>
-      <div style={{ fontWeight: 700 }}>Net: {money(d.net)}</div>
+      <div>
+        {t.chart.gross}: {money(d.gross)}
+      </div>
+      <div>
+        {t.chart.expenses}: {money(d.spent)}
+      </div>
+      <div style={{ fontWeight: 700 }}>
+        {t.chart.net}: {money(d.net)}
+      </div>
     </div>
   );
 }
@@ -50,8 +58,9 @@ const Swatch = ({ color, round, opacity = 1 }: { color: string; round?: boolean;
 );
 
 export default function ProfitChart({ data }: { data: SeriesPoint[] }) {
+  const { t } = useI18n();
   if (!data.length || data.every((d) => d.gross === 0 && d.spent === 0)) {
-    return <div className="empty">No data in this period yet. Add a shift or an expense.</div>;
+    return <div className="empty">{t.chart.empty}</div>;
   }
 
   const rows: Row[] = data.map((d) => ({ ...d, spentNeg: -d.spent }));
@@ -92,15 +101,15 @@ export default function ProfitChart({ data }: { data: SeriesPoint[] }) {
       <div className="msg" style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", marginTop: 6 }}>
         <span>
           <Swatch color="var(--bar)" />
-          Gross
+          {t.chart.gross}
         </span>
         <span>
           <Swatch color="var(--neg)" opacity={0.6} />
-          Expenses
+          {t.chart.expenses}
         </span>
         <span>
           <Swatch color="var(--ink)" round />
-          Net
+          {t.chart.net}
         </span>
       </div>
     </>

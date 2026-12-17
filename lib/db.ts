@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from "dexie";
+import { uuid } from "./uuid";
 import type { Expense, Meta, Shift } from "./types";
 
 const db = new Dexie("driverlog") as Dexie & {
@@ -32,7 +33,7 @@ db.version(3)
         .table(name)
         .toCollection()
         .modify((row: Record<string, unknown>) => {
-          row.uuid = row.uuid ?? crypto.randomUUID();
+          row.uuid = row.uuid ?? uuid();
           row.dirty = 1;
           row.deleted = 0;
           row.updatedAt = Date.now();

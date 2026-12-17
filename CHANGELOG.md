@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Numbers, amounts and dates follow the app's language: R$ 1.234,56 in Portuguese, R$1,234.56 in English. Amounts are still in reais in both.
 - Chart weekday and month names, expense categories and confirmation prompts are translated too.
 - Icons across the app with [lucide-react](https://lucide.dev): the bottom navigation, every dashboard stat card, section headings, buttons, banners, and the shift and expense history (each expense shows its category icon). Only the icons used are bundled, adding about 20 KB (uncompressed) to the app's JavaScript.
+- README and CLAUDE.md updated for the current app: local-first storage with optional Supabase sync (no longer listed as a future plan), English and Brazilian Portuguese, icons, the Settings tab, cloud sync setup, and the new roadmap (weekly target, editing, maintenance reminders, then tests and CI).
 
 ### Fixed
 

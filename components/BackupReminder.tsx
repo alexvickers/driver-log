@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ChevronRight, TriangleAlert } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { BACKUP_EVENT, countEntries, getBackupInfo } from "../lib/backup";
 import { DATA_EVENT } from "../lib/events";
@@ -42,12 +43,15 @@ export default function BackupReminder() {
 
   return (
     <Link href="/backup" className="banner warn">
+      <TriangleAlert size={18} aria-hidden className="neg" />
       <span>
         {state.never
           ? `None of your ${state.total} entries are backed up. They exist only on this phone.`
           : "You have entries that aren't in your last backup."}
       </span>
-      <span>Back up →</span>
+      <span className="go">
+        Back up <ChevronRight size={16} aria-hidden />
+      </span>
     </Link>
   );
 }

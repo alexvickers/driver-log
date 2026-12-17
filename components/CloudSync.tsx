@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Cloud, CloudOff, LogIn, LogOut, RefreshCw } from "lucide-react";
 import { runSync, signIn, signOut, useSyncStatus } from "../lib/sync";
 
 export default function CloudSync() {
@@ -27,7 +28,10 @@ export default function CloudSync() {
   if (!s.configured) {
     return (
       <div className="card" style={{ marginBottom: 10 }}>
-        <strong>Cloud sync</strong>
+        <strong className="ttl">
+          <CloudOff size={18} aria-hidden />
+          Cloud sync
+        </strong>
         <p className="msg">Not configured. Add the Supabase variables and redeploy to turn it on.</p>
       </div>
     );
@@ -38,7 +42,10 @@ export default function CloudSync() {
   if (!s.email) {
     return (
       <div className="card" style={{ marginBottom: 10 }}>
-        <strong>Cloud sync</strong>
+        <strong className="ttl">
+          <CloudOff size={18} aria-hidden />
+          Cloud sync
+        </strong>
         <p className="msg" style={{ marginTop: 4 }}>
           Sign in to keep your data safe in the cloud and on every device. Until then it exists only on this phone.
         </p>
@@ -65,6 +72,7 @@ export default function CloudSync() {
             />
           </label>
           <button className="btn full" type="submit" disabled={busy}>
+            <LogIn size={18} aria-hidden />
             {busy ? "Signing in…" : "Sign in"}
           </button>
         </form>
@@ -79,7 +87,10 @@ export default function CloudSync() {
 
   return (
     <div className="card" style={{ marginBottom: 10 }}>
-      <strong>Cloud sync</strong>
+      <strong className="ttl">
+        <Cloud size={18} aria-hidden />
+        Cloud sync
+      </strong>
       <p className="msg" style={{ marginTop: 4 }}>
         Signed in as {s.email}.{" "}
         {s.syncing
@@ -99,9 +110,11 @@ export default function CloudSync() {
       )}
       <div className="grid">
         <button className="btn alt" onClick={() => void runSync()} disabled={s.syncing}>
+          <RefreshCw size={18} aria-hidden className={s.syncing ? "spin" : undefined} />
           Sync now
         </button>
         <button className="btn alt" onClick={() => void signOut()}>
+          <LogOut size={18} aria-hidden />
           Sign out
         </button>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
+import { FileSpreadsheet, HardDriveDownload, ShieldAlert, Upload } from "lucide-react";
 import CloudSync from "./CloudSync";
 import { replaceAllData } from "../lib/data";
 import {
@@ -125,6 +126,7 @@ export default function BackupView() {
 
       <div className="card">
         <p style={{ marginTop: 0 }}>
+          <ShieldAlert size={18} aria-hidden className="neg inline" />{" "}
           <strong>Your data exists only on this phone.</strong> Deleting the app icon from the home screen, clearing
           Safari data, or losing the phone erases it for good. Back up before any of those, and save the file outside
           the phone (iCloud Drive works well).
@@ -138,12 +140,15 @@ export default function BackupView() {
         )}
         <div className="grid">
           <button className="btn full" onClick={saveBackup} disabled={!file}>
+            <HardDriveDownload size={18} aria-hidden />
             Save backup
           </button>
           <button className="btn alt" onClick={exportCsv}>
+            <FileSpreadsheet size={18} aria-hidden />
             Export CSV
           </button>
           <button className="btn alt" onClick={() => fileRef.current?.click()}>
+            <Upload size={18} aria-hidden />
             Restore backup
           </button>
         </div>

@@ -40,10 +40,10 @@ export default function BackupReminder() {
 
   // Signed in and fully synced: the cloud copy is the backup.
   if (sync.email && sync.pending === 0 && !sync.error) return null;
-  if (!state.show || path === "/backup") return null;
+  if (!state.show || path === "/settings") return null;
 
   return (
-    <Link href="/backup" className="banner warn">
+    <Link href="/settings" className="banner warn">
       <span>
         {state.never ? t.banner.neverBackedUp(state.total) : t.banner.notInLastBackup}
       </span>

@@ -3,7 +3,7 @@ import type { Category } from "../types";
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 const en = {
-  nav: { dashboard: "Dashboard", shifts: "Shifts", expenses: "Expenses", backup: "Backup", main: "Main" },
+  nav: { dashboard: "Dashboard", shifts: "Shifts", expenses: "Expenses", settings: "Settings", main: "Main" },
 
   weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
   months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
@@ -131,8 +131,10 @@ const en = {
     confirmDelete: "Delete this expense?",
   },
 
+  settings: { title: "Settings" },
+
   backup: {
-    title: "Backup",
+    title: "Backup and sync",
     onlyOnPhone: "Your data exists only on this phone.",
     onlyOnPhoneDetail:
       "Deleting the app icon from the home screen, clearing Safari data, or losing the phone erases it for good. Back up before any of those, and save the file outside the phone (iCloud Drive works well).",

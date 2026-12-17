@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import CloudSync from "./CloudSync";
-import LanguagePicker from "./LanguagePicker";
 import { useI18n } from "../lib/i18n";
 import { replaceAllData } from "../lib/data";
 import {
@@ -119,7 +118,7 @@ export default function BackupView() {
 
   return (
     <>
-      <h1>{tb.title}</h1>
+      <h2>{tb.title}</h2>
 
       <CloudSync />
 
@@ -155,8 +154,6 @@ export default function BackupView() {
           </div>
         )}
       </div>
-
-      <LanguagePicker />
     </>
   );
 }

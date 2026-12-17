@@ -8,7 +8,7 @@ const items = [
   { href: "/", key: "dashboard" },
   { href: "/shifts", key: "shifts" },
   { href: "/expenses", key: "expenses" },
-  { href: "/backup", key: "backup" },
+  { href: "/settings", key: "settings" },
 ] as const;
 
 export default function Nav() {

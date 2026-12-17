@@ -3,7 +3,7 @@ import type { Dict } from "./en";
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 const pt: Dict = {
-  nav: { dashboard: "Resumo", shifts: "Turnos", expenses: "Despesas", backup: "Backup", main: "Principal" },
+  nav: { dashboard: "Resumo", shifts: "Turnos", expenses: "Despesas", settings: "Ajustes", main: "Principal" },
 
   weekdays: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"],
   months: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
@@ -128,8 +128,10 @@ const pt: Dict = {
     confirmDelete: "Excluir esta despesa?",
   },
 
+  settings: { title: "Ajustes" },
+
   backup: {
-    title: "Backup",
+    title: "Backup e sincronização",
     onlyOnPhone: "Seus dados existem só neste celular.",
     onlyOnPhoneDetail:
       "Remover o ícone do app da tela de início, limpar os dados do Safari ou perder o celular apaga tudo de vez. Faça backup antes de qualquer uma dessas coisas e guarde o arquivo fora do celular (o iCloud Drive funciona bem).",

@@ -9,10 +9,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Brazilian Portuguese version of the whole app. It's picked automatically from the phone's language: Portuguese if the phone is set to Portuguese, English for everything else.
-- Language setting on the Backup tab (Automatic, English, Português). The choice is saved on the device.
+- Language setting (Automatic, English, Português) in Settings. The choice is saved on the device.
 
 ### Changed
 
+- The Backup tab is now Settings ("Ajustes" in Portuguese). Backup and cloud sync are one section inside it, next to Language. The old `/backup` address redirects to `/settings`.
 - Numbers, amounts and dates follow the app's language: R$ 1.234,56 in Portuguese, R$1,234.56 in English. Amounts are still in reais in both.
 - Chart weekday and month names, expense categories and confirmation prompts are translated too.
 

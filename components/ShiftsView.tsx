@@ -7,14 +7,16 @@ import { useData } from "../lib/useData";
 import { clearActiveShift, startShift, useActiveShift, useNow } from "../lib/active";
 import { hours, km } from "../lib/stats";
 import { brDate, hhmm, hm, hms, iso, money, nf, parseNum, today } from "../lib/format";
+import { useI18n } from "../lib/i18n";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const EMPTY_END = { o2: "", gross: "", tips: "" };
-const failMsg = (err: unknown) =>
-  `Couldn't save the shift: ${err instanceof Error ? err.message : String(err)}`;
+const reason = (err: unknown) => (err instanceof Error ? err.message : String(err));
 const EMPTY_MANUAL = { date: "", gross: "", start: "", end: "", o1: "", o2: "", tips: "" };
 
 export default function ShiftsView() {
+  const { t } = useI18n();
+  const ts = t.shifts;
   const { shifts, refresh } = useData();
   const { active, ready } = useActiveShift();
   const now = useNow(1000, !!active);
@@ -37,7 +39,7 @@ export default function ShiftsView() {
     e.preventDefault();
     const odo = parseNum(startOdo);
     if (!(odo > 0)) {
-      setMsg("Enter the current odometer reading to start.");
+      setMsg(ts.enterOdoToStart);
       return;
     }
     await startShift(odo);
@@ -49,25 +51,25 @@ export default function ShiftsView() {
     e.preventDefault();
     if (!active || busy) return;
     if (!endForm.o2.trim()) {
-      setMsg("Enter the current odometer reading.");
+      setMsg(ts.enterOdo);
       return;
     }
     if (!endForm.gross.trim()) {
-      setMsg("Enter your gross earnings (0 if none).");
+      setMsg(ts.enterGross);
       return;
     }
     const odoEnd = parseNum(endForm.o2);
     if (odoEnd < active.odoStart) {
-      setMsg(`End odometer must be equal to or higher than the start odometer (${nf(active.odoStart, 0)} km).`);
+      setMsg(ts.endBelowStartWithOdo(nf(active.odoStart, 0)));
       return;
     }
     if (Date.now() - active.startedAt >= DAY_MS) {
-      setMsg("This shift has been open for more than 24 hours. Discard it and add it manually instead.");
+      setMsg(ts.tooLong);
       return;
     }
     const started = new Date(active.startedAt);
     setBusy(true);
-    setMsg("Saving…");
+    setMsg(t.common.saving);
     try {
       await addShift({
         date: iso(started),
@@ -81,16 +83,16 @@ export default function ShiftsView() {
       await clearActiveShift();
       await refresh();
       setEndForm(EMPTY_END);
-      setMsg("Shift saved.");
+      setMsg(ts.saved);
     } catch (err) {
-      setMsg(failMsg(err));
+      setMsg(ts.saveFailed(reason(err)));
     } finally {
       setBusy(false);
     }
   }
 
   async function discard() {
-    if (!confirm("Discard this shift without saving it?")) return;
+    if (!confirm(ts.confirmDiscard)) return;
     await clearActiveShift();
     setMsg("");
   }
@@ -104,28 +106,19 @@ export default function ShiftsView() {
   async function addManual(e: FormEvent) {
     e.preventDefault();
     if (busy) return;
-    const missing = (
-      [
-        ["date", "the date"],
-        ["gross", "gross earnings"],
-        ["start", "the start time"],
-        ["end", "the end time"],
-        ["o1", "the start odometer"],
-        ["o2", "the end odometer"],
-      ] as const
-    ).find(([k]) => !manual[k].trim());
+    const missing = (["date", "gross", "start", "end", "o1", "o2"] as const).find((k) => !manual[k].trim());
     if (missing) {
-      setManualMsg(`Enter ${missing[1]}.`);
+      setManualMsg(ts.missing[missing]);
       return;
     }
     const o1 = parseNum(manual.o1);
     const o2 = parseNum(manual.o2);
     if (o2 < o1) {
-      setManualMsg("End odometer must be equal to or higher than the start odometer.");
+      setManualMsg(ts.endBelowStart);
       return;
     }
     setBusy(true);
-    setManualMsg("Saving…");
+    setManualMsg(t.common.saving);
     try {
       await addShift({
         date: manual.date,
@@ -137,33 +130,33 @@ export default function ShiftsView() {
         tips: parseNum(manual.tips),
       });
       await refresh();
-      setManualMsg("Shift saved.");
+      setManualMsg(ts.saved);
       setManual({ ...EMPTY_MANUAL, date: manual.date });
     } catch (err) {
-      setManualMsg(failMsg(err));
+      setManualMsg(ts.saveFailed(reason(err)));
     } finally {
       setBusy(false);
     }
   }
 
   async function remove(id?: number) {
-    if (id == null || !confirm("Delete this shift?")) return;
+    if (id == null || !confirm(ts.confirmDelete)) return;
     await removeShift(id);
     await refresh();
   }
 
   return (
     <>
-      <h1>Shifts</h1>
+      <h1>{ts.title}</h1>
 
       {ready && !active && (
         <div className="card">
           <form onSubmit={begin}>
             <label className="full">
-              Odometer now (km)
+              {ts.odometerNow}
               <input
                 inputMode="decimal"
-                placeholder={lastOdo ? `Last shift ended at ${nf(lastOdo, 0)}` : "e.g. 45230"}
+                placeholder={lastOdo ? ts.lastEndedAt(nf(lastOdo, 0)) : ts.odoExample}
                 value={startOdo}
                 onChange={(e) => setStartOdo(e.target.value)}
                 required
@@ -171,7 +164,7 @@ export default function ShiftsView() {
             </label>
             <button className="btn full" type="submit">
               <Play size={18} aria-hidden />
-              Start shift
+              {ts.startShift}
             </button>
           </form>
         </div>
@@ -182,42 +175,42 @@ export default function ShiftsView() {
           <div className="card hero">
             <div className="lbl">
               <Timer size={16} aria-hidden />
-              Shift in progress
+              {ts.inProgress}
             </div>
             <div className="big" aria-live="off">
               {hms(now - active.startedAt)}
             </div>
             <div className="lbl">
-              Started at {hhmm(new Date(active.startedAt))} · odometer {nf(active.odoStart, 0)} km
+              {ts.startedAt(hhmm(new Date(active.startedAt)), nf(active.odoStart, 0))}
             </div>
           </div>
           <div className="card" style={{ marginTop: 10 }}>
             <form onSubmit={end} noValidate>
               <label>
-                Odometer now (km)
+                {ts.odometerNow}
                 <input inputMode="decimal" value={endForm.o2} onChange={setEnd("o2")} required />
               </label>
               <label>
-                Gross earnings (R$)
+                {ts.gross}
                 <input
                   inputMode="decimal"
-                  placeholder="0,00"
+                  placeholder={t.common.zeroMoney}
                   value={endForm.gross}
                   onChange={setEnd("gross")}
                   required
                 />
               </label>
               <label className="full">
-                Tips (R$)
-                <input inputMode="decimal" placeholder="0,00" value={endForm.tips} onChange={setEnd("tips")} />
+                {ts.tips}
+                <input inputMode="decimal" placeholder={t.common.zeroMoney} value={endForm.tips} onChange={setEnd("tips")} />
               </label>
               <button className="btn full" type="submit" disabled={busy}>
                 <Flag size={18} aria-hidden />
-                End shift
+                {ts.endShift}
               </button>
               <button className="btn alt full" type="button" onClick={discard}>
                 <X size={18} aria-hidden />
-                Discard shift
+                {ts.discardShift}
               </button>
             </form>
           </div>
@@ -233,40 +226,46 @@ export default function ShiftsView() {
       <details className="card" style={{ marginTop: 14 }}>
         <summary>
           <CirclePlus size={18} aria-hidden />
-          Add a past shift manually
+          {ts.addManually}
         </summary>
         <form onSubmit={addManual} noValidate>
           <label>
-            Date
+            {t.common.date}
             <input type="date" value={manual.date} onChange={setMan("date")} required />
           </label>
           <label>
-            Gross earnings (R$)
-            <input inputMode="decimal" placeholder="0,00" value={manual.gross} onChange={setMan("gross")} required />
+            {ts.gross}
+            <input
+              inputMode="decimal"
+              placeholder={t.common.zeroMoney}
+              value={manual.gross}
+              onChange={setMan("gross")}
+              required
+            />
           </label>
           <label>
-            Start time
+            {ts.startTime}
             <input type="time" value={manual.start} onChange={setMan("start")} required />
           </label>
           <label>
-            End time
+            {ts.endTime}
             <input type="time" value={manual.end} onChange={setMan("end")} required />
           </label>
           <label>
-            Odometer at start (km)
+            {ts.odoStart}
             <input inputMode="decimal" value={manual.o1} onChange={setMan("o1")} required />
           </label>
           <label>
-            Odometer at end (km)
+            {ts.odoEnd}
             <input inputMode="decimal" value={manual.o2} onChange={setMan("o2")} required />
           </label>
           <label className="full">
-            Tips (R$)
-            <input inputMode="decimal" placeholder="0,00" value={manual.tips} onChange={setMan("tips")} />
+            {ts.tips}
+            <input inputMode="decimal" placeholder={t.common.zeroMoney} value={manual.tips} onChange={setMan("tips")} />
           </label>
           <button className="btn full" type="submit" disabled={busy}>
             <Save size={18} aria-hidden />
-            Save shift
+            {ts.saveShift}
           </button>
           {manualMsg && (
             <div className="msg full" role="status">
@@ -278,10 +277,10 @@ export default function ShiftsView() {
 
       <h2>
         <History size={18} aria-hidden />
-        History
+        {t.common.history}
       </h2>
       <div className="card">
-        {list.length === 0 && <div className="empty">No shifts yet. Start your first one above.</div>}
+        {list.length === 0 && <div className="empty">{ts.empty}</div>}
         {list.map((x) => (
           <div className="row" key={x.id}>
             <span className="rico" aria-hidden>
@@ -294,12 +293,12 @@ export default function ShiftsView() {
               </small>
               <button className="del" onClick={() => remove(x.id)}>
                 <Trash2 size={14} aria-hidden />
-                Delete
+                {t.common.delete}
               </button>
             </div>
             <div className="r">
               {money(x.gross + x.tips)}
-              <small>{x.tips ? `incl. ${money(x.tips)} tips` : ""}</small>
+              <small>{x.tips ? ts.inclTips(money(x.tips)) : ""}</small>
             </div>
           </div>
         ))}

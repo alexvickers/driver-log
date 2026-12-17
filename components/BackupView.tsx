@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
-import { FileSpreadsheet, HardDriveDownload, ShieldAlert, Upload } from "lucide-react";
+import { DatabaseBackup, FileSpreadsheet, HardDriveDownload, ShieldAlert, Upload } from "lucide-react";
 import CloudSync from "./CloudSync";
+import { useI18n } from "../lib/i18n";
 import { replaceAllData } from "../lib/data";
 import {
   BACKUP_EVENT,
@@ -32,6 +33,8 @@ const q = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
 const stamp = () => new Date().toISOString().slice(0, 10);
 
 export default function BackupView() {
+  const { t, locale } = useI18n();
+  const tb = t.backup;
   const [msg, setMsg] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [info, setInfo] = useState<BackupInfo>(null);
@@ -55,17 +58,13 @@ export default function BackupView() {
 
   async function saveBackup() {
     if (!file) return;
-    const result = await shareOrDownload(file); // must run straight from the tap
+    const result = await shareOrDownload(file, tb.shareTitle); // must run straight from the tap
     if (result === "cancelled") {
-      setMsg("Backup cancelled. Nothing was saved.");
+      setMsg(tb.cancelled);
       return;
     }
     await markBackedUp();
-    setMsg(
-      result === "shared"
-        ? "Backup saved. Keep it somewhere outside this phone, like iCloud Drive."
-        : "Backup downloaded to your device.",
-    );
+    setMsg(result === "shared" ? tb.shared : tb.downloaded);
   }
 
   async function exportCsv() {
@@ -82,7 +81,7 @@ export default function BackupView() {
       ),
     );
     download(`driver-log-${stamp()}.csv`, rows.join("\n"), "text/csv");
-    setMsg("CSV downloaded. It's for spreadsheets and can't be restored into the app.");
+    setMsg(tb.csvDone);
   }
 
   async function importJson(e: ChangeEvent<HTMLInputElement>) {
@@ -92,7 +91,7 @@ export default function BackupView() {
     try {
       const d = JSON.parse(await picked.text()) as { shifts?: unknown; expenses?: unknown };
       if (!Array.isArray(d.shifts) || !Array.isArray(d.expenses)) throw new Error("bad shape");
-      if (!confirm("Replace all current data with this backup?")) return;
+      if (!confirm(tb.confirmRestore)) return;
       const shifts: Shift[] = d.shifts.map((s: Record<string, unknown>) => ({
         date: str(s.date),
         start: str(s.start),
@@ -112,44 +111,48 @@ export default function BackupView() {
       }));
       await replaceAllData(shifts, expenses);
       await markBackedUp(); // the data now matches the file it came from
-      setMsg(`Restored ${shifts.length} shifts and ${expenses.length} expenses.`);
+      setMsg(tb.restored(shifts.length, expenses.length));
     } catch {
-      setMsg("That file is not a valid backup. Choose a JSON file saved from Driver Log.");
+      setMsg(tb.invalid);
     }
   }
 
   return (
     <>
-      <h1>Backup</h1>
+      <h2>
+        <DatabaseBackup size={18} aria-hidden />
+        {tb.title}
+      </h2>
 
       <CloudSync />
 
       <div className="card">
         <p style={{ marginTop: 0 }}>
           <ShieldAlert size={18} aria-hidden className="neg inline" />{" "}
-          <strong>Your data exists only on this phone.</strong> Deleting the app icon from the home screen, clearing
-          Safari data, or losing the phone erases it for good. Back up before any of those, and save the file outside
-          the phone (iCloud Drive works well).
+          <strong>{tb.onlyOnPhone}</strong> {tb.onlyOnPhoneDetail}
         </p>
         {loaded && (
           <p className="msg" style={{ marginTop: 0 }}>
             {info
-              ? `Last backup: ${new Date(info.at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}. ${Math.max(0, total - info.count)} new ${total - info.count === 1 ? "entry" : "entries"} since.`
-              : `No backup yet. ${total} ${total === 1 ? "entry is" : "entries are"} not backed up.`}
+              ? tb.lastBackup(
+                  new Date(info.at).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }),
+                  Math.max(0, total - info.count),
+                )
+              : tb.noBackup(total)}
           </p>
         )}
         <div className="grid">
           <button className="btn full" onClick={saveBackup} disabled={!file}>
             <HardDriveDownload size={18} aria-hidden />
-            Save backup
+            {tb.save}
           </button>
           <button className="btn alt" onClick={exportCsv}>
             <FileSpreadsheet size={18} aria-hidden />
-            Export CSV
+            {tb.exportCsv}
           </button>
           <button className="btn alt" onClick={() => fileRef.current?.click()}>
             <Upload size={18} aria-hidden />
-            Restore backup
+            {tb.restore}
           </button>
         </div>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={importJson} />

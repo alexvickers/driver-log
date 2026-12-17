@@ -52,8 +52,8 @@ export type SeriesPoint = {
   net: number;
 };
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** Short weekday names from Monday and month names from January, in the UI language. */
+export type DateNames = { weekdays: string[]; months: string[] };
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /**
@@ -61,7 +61,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
  * day of the month), or every month since the first entry for all time.
  * Days without entries are included with zeros.
  */
-export function series(shifts: Shift[], expenses: Expense[], p: Period): SeriesPoint[] {
+export function series(shifts: Shift[], expenses: Expense[], p: Period, names: DateNames): SeriesPoint[] {
   const keyOf = (date: string) => (p === "all" ? date.slice(0, 7) : date);
   const gross: Record<string, number> = {};
   const spent: Record<string, number> = {};
@@ -107,10 +107,10 @@ export function series(shifts: Shift[], expenses: Expense[], p: Period): SeriesP
     if (p === "all") {
       const [y, m] = key.split("-").map(Number);
       label = `${String(m).padStart(2, "0")}/${String(y).slice(2)}`;
-      title = `${MONTHS[m - 1]} ${y}`;
+      title = `${names.months[m - 1]} ${y}`;
     } else {
       const [y, m, d] = key.split("-").map(Number);
-      const weekday = WEEKDAYS[(new Date(y, m - 1, d).getDay() + 6) % 7];
+      const weekday = names.weekdays[(new Date(y, m - 1, d).getDay() + 6) % 7];
       label = p === "week" ? weekday : String(i + 1);
       title = `${weekday} ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}`;
     }

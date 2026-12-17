@@ -6,11 +6,13 @@ import { ChevronRight, TriangleAlert } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { BACKUP_EVENT, countEntries, getBackupInfo } from "../lib/backup";
 import { DATA_EVENT } from "../lib/events";
+import { useI18n } from "../lib/i18n";
 import { useSyncStatus } from "../lib/sync";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export default function BackupReminder() {
+  const { t } = useI18n();
   const path = (usePathname() || "/").replace(/(.)\/$/, "$1");
   const sync = useSyncStatus();
   const [state, setState] = useState({ show: false, total: 0, never: true });
@@ -39,18 +41,16 @@ export default function BackupReminder() {
 
   // Signed in and fully synced: the cloud copy is the backup.
   if (sync.email && sync.pending === 0 && !sync.error) return null;
-  if (!state.show || path === "/backup") return null;
+  if (!state.show || path === "/settings") return null;
 
   return (
-    <Link href="/backup" className="banner warn">
+    <Link href="/settings" className="banner warn">
       <TriangleAlert size={18} aria-hidden className="neg" />
       <span>
-        {state.never
-          ? `None of your ${state.total} entries are backed up. They exist only on this phone.`
-          : "You have entries that aren't in your last backup."}
+        {state.never ? t.banner.neverBackedUp(state.total) : t.banner.notInLastBackup}
       </span>
       <span className="go">
-        Back up <ChevronRight size={16} aria-hidden />
+        {t.banner.backUp} <ChevronRight size={16} aria-hidden />
       </span>
     </Link>
   );

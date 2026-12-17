@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Icons across the app with [lucide-react](https://lucide.dev): the bottom navigation, every dashboard stat card, section headings, buttons, banners, and the shift and expense history (each expense shows its category icon). Only the icons used are bundled, adding about 20 KB (uncompressed) to the app's JavaScript.
+
 ### Fixed
 
 - "End shift" and "Save shift" (manual entry) doing nothing on iPhone. Saving no longer depends on `crypto.randomUUID`, which older iOS Safari versions don't have, so the save no longer fails silently there.

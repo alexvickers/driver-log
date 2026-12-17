@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { History, Save, Trash2 } from "lucide-react";
 import { addExpense, removeExpense } from "../lib/data";
+import { CATEGORY_ICONS } from "./categoryIcons";
 import { useData } from "../lib/useData";
 import { brDate, money, nf, parseNum, today } from "../lib/format";
 import { CATEGORIES, type Category } from "../lib/types";
@@ -92,6 +94,7 @@ export default function ExpensesView() {
             </>
           )}
           <button className="btn full" type="submit">
+            <Save size={18} aria-hidden />
             Save expense
           </button>
         </form>
@@ -102,26 +105,36 @@ export default function ExpensesView() {
           </div>
         )}
       </div>
-      <h2>History</h2>
+      <h2>
+        <History size={18} aria-hidden />
+        History
+      </h2>
       <div className="card">
         {list.length === 0 && <div className="empty">No expenses yet. Log fuel, tolls or maintenance above.</div>}
-        {list.map((x) => (
-          <div className="row" key={x.id}>
-            <div>
-              {brDate(x.date)}
-              <small>
-                {CATEGORIES[x.cat]}
-                {x.liters ? ` · ${nf(x.liters)} L` : ""}
-                {x.odometer ? ` · ${nf(x.odometer, 0)} km` : ""}
-                {x.cat === "fuel" && x.fullTank ? " · full tank" : ""}
-              </small>
-              <button className="del" onClick={() => remove(x.id)}>
-                Delete
-              </button>
+        {list.map((x) => {
+          const Icon = CATEGORY_ICONS[x.cat] ?? CATEGORY_ICONS.other;
+          return (
+            <div className="row" key={x.id}>
+              <span className="rico" aria-hidden>
+                <Icon size={18} />
+              </span>
+              <div className="grow">
+                {brDate(x.date)}
+                <small>
+                  {CATEGORIES[x.cat]}
+                  {x.liters ? ` · ${nf(x.liters)} L` : ""}
+                  {x.odometer ? ` · ${nf(x.odometer, 0)} km` : ""}
+                  {x.cat === "fuel" && x.fullTank ? " · full tank" : ""}
+                </small>
+                <button className="del" onClick={() => remove(x.id)}>
+                  <Trash2 size={14} aria-hidden />
+                  Delete
+                </button>
+              </div>
+              <div className="r">{money(x.amount)}</div>
             </div>
-            <div className="r">{money(x.amount)}</div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </>
   );

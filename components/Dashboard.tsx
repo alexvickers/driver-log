@@ -1,6 +1,25 @@
 "use client";
 
 import { useState } from "react";
+import {
+  CalendarCheck,
+  ChartColumn,
+  Clock,
+  Coffee,
+  Coins,
+  Fuel,
+  Gauge,
+  Percent,
+  Receipt,
+  Route,
+  TrendingDown,
+  TrendingUp,
+  User,
+  UtensilsCrossed,
+  Wallet,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 import { useData } from "../lib/useData";
 import { series, fuelStats, periodStart, summarize, type Period } from "../lib/stats";
 import { hm, money, nf } from "../lib/format";
@@ -24,27 +43,27 @@ export default function Dashboard() {
   const spentOn = (cat: Category) =>
     expenses.filter((e) => e.cat === cat && e.date >= from).reduce((a, e) => a + e.amount, 0);
 
-  const stats: [string, string][] = [
-    ["Gross", money(s.gross)],
-    ["Expenses", money(s.spent)],
-    ["Distance", `${nf(s.distance)} km`],
-    ["Time driving", hm(s.time)],
-    ["Gross per km", s.grossPerKm == null ? "–" : money(s.grossPerKm)],
-    ["Net per hour", s.netPerHour == null ? "–" : money(s.netPerHour)],
-    ["Cost per km", s.costPerKm == null ? "–" : money(s.costPerKm)],
-    ["Shifts", String(s.shifts)],
-    ["Coffee & energy drinks", money(spentOn("caffeine"))],
-    ["Coffee per shift", s.shifts ? money(spentOn("caffeine") / s.shifts) : "–"],
-    ["Meals", money(spentOn("food"))],
-    ["Meals per shift", s.shifts ? money(spentOn("food") / s.shifts) : "–"],
+  const stats: [string, string, LucideIcon][] = [
+    ["Gross", money(s.gross), Wallet],
+    ["Expenses", money(s.spent), Receipt],
+    ["Distance", `${nf(s.distance)} km`, Route],
+    ["Time driving", hm(s.time), Clock],
+    ["Gross per km", s.grossPerKm == null ? "–" : money(s.grossPerKm), Gauge],
+    ["Net per hour", s.netPerHour == null ? "–" : money(s.netPerHour), Coins],
+    ["Cost per km", s.costPerKm == null ? "–" : money(s.costPerKm), Wrench],
+    ["Shifts", String(s.shifts), CalendarCheck],
+    ["Coffee & energy drinks", money(spentOn("caffeine")), Coffee],
+    ["Coffee per shift", s.shifts ? money(spentOn("caffeine") / s.shifts) : "–", Coffee],
+    ["Meals", money(spentOn("food")), UtensilsCrossed],
+    ["Meals per shift", s.shifts ? money(spentOn("food") / s.shifts) : "–", UtensilsCrossed],
   ];
 
-  const fuelCards: [string, string][] = fuel
+  const fuelCards: [string, string, LucideIcon][] = fuel
     ? [
-        ["Fuel economy", `${nf(fuel.kmPerL)} km/l`],
-        ["Est. fuel cost of work", money(s.distance * fuel.costPerKm)],
-        ["Work share of km", `${nf(fuel.workShare * 100, 0)}%`],
-        ["Personal km", `${nf(fuel.personalKm)} km`],
+        ["Fuel economy", `${nf(fuel.kmPerL)} km/l`, Fuel],
+        ["Est. fuel cost of work", money(s.distance * fuel.costPerKm), Coins],
+        ["Work share of km", `${nf(fuel.workShare * 100, 0)}%`, Percent],
+        ["Personal km", `${nf(fuel.personalKm)} km`, User],
       ]
     : [];
 
@@ -59,24 +78,32 @@ export default function Dashboard() {
         ))}
       </div>
       <div className="card hero">
-        <div className="lbl">Net profit</div>
+        <div className="lbl">
+          {s.net < 0 ? <TrendingDown size={16} aria-hidden /> : <TrendingUp size={16} aria-hidden />}
+          Net profit
+        </div>
         <div className={`big ${s.net < 0 ? "neg" : "pos"}`}>{money(s.net)}</div>
       </div>
       <div className="grid">
-        {stats.map(([label, value]) => (
+        {stats.map(([label, value, Icon]) => (
           <div className="card stat" key={label}>
+            <Icon className="ico" size={18} aria-hidden />
             <div className="v">{value}</div>
             <div className="l">{label}</div>
           </div>
         ))}
       </div>
 
-      <h2>Fuel</h2>
+      <h2>
+        <Fuel size={18} aria-hidden />
+        Fuel
+      </h2>
       {fuel ? (
         <>
           <div className="grid" style={{ marginTop: 0 }}>
-            {fuelCards.map(([label, value]) => (
+            {fuelCards.map(([label, value, Icon]) => (
               <div className="card stat" key={label}>
+                <Icon className="ico" size={18} aria-hidden />
                 <div className="v">{value}</div>
                 <div className="l">{label}</div>
               </div>
@@ -97,7 +124,10 @@ export default function Dashboard() {
         </div>
       )}
 
-      <h2>Gross and expenses by {period === "all" ? "month" : "day"}</h2>
+      <h2>
+        <ChartColumn size={18} aria-hidden />
+        Gross and expenses by {period === "all" ? "month" : "day"}
+      </h2>
       <div className="card">
         <ProfitChart data={data} />
       </div>

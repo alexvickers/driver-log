@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { Car, CirclePlus, Flag, History, Play, Save, Timer, Trash2, X } from "lucide-react";
 import { addShift, removeShift } from "../lib/data";
 import { useData } from "../lib/useData";
 import { clearActiveShift, startShift, useActiveShift, useNow } from "../lib/active";
@@ -169,6 +170,7 @@ export default function ShiftsView() {
               />
             </label>
             <button className="btn full" type="submit">
+              <Play size={18} aria-hidden />
               Start shift
             </button>
           </form>
@@ -178,7 +180,10 @@ export default function ShiftsView() {
       {ready && active && (
         <>
           <div className="card hero">
-            <div className="lbl">Shift in progress</div>
+            <div className="lbl">
+              <Timer size={16} aria-hidden />
+              Shift in progress
+            </div>
             <div className="big" aria-live="off">
               {hms(now - active.startedAt)}
             </div>
@@ -207,9 +212,11 @@ export default function ShiftsView() {
                 <input inputMode="decimal" placeholder="0,00" value={endForm.tips} onChange={setEnd("tips")} />
               </label>
               <button className="btn full" type="submit" disabled={busy}>
+                <Flag size={18} aria-hidden />
                 End shift
               </button>
               <button className="btn alt full" type="button" onClick={discard}>
+                <X size={18} aria-hidden />
                 Discard shift
               </button>
             </form>
@@ -224,7 +231,10 @@ export default function ShiftsView() {
       )}
 
       <details className="card" style={{ marginTop: 14 }}>
-        <summary>Add a past shift manually</summary>
+        <summary>
+          <CirclePlus size={18} aria-hidden />
+          Add a past shift manually
+        </summary>
         <form onSubmit={addManual} noValidate>
           <label>
             Date
@@ -255,6 +265,7 @@ export default function ShiftsView() {
             <input inputMode="decimal" placeholder="0,00" value={manual.tips} onChange={setMan("tips")} />
           </label>
           <button className="btn full" type="submit" disabled={busy}>
+            <Save size={18} aria-hidden />
             Save shift
           </button>
           {manualMsg && (
@@ -265,17 +276,24 @@ export default function ShiftsView() {
         </form>
       </details>
 
-      <h2>History</h2>
+      <h2>
+        <History size={18} aria-hidden />
+        History
+      </h2>
       <div className="card">
         {list.length === 0 && <div className="empty">No shifts yet. Start your first one above.</div>}
         {list.map((x) => (
           <div className="row" key={x.id}>
-            <div>
+            <span className="rico" aria-hidden>
+              <Car size={18} />
+            </span>
+            <div className="grow">
               {brDate(x.date)}
               <small>
                 {x.start}–{x.end} · {hm(hours(x.start, x.end))} · {nf(km(x))} km
               </small>
               <button className="del" onClick={() => remove(x.id)}>
+                <Trash2 size={14} aria-hidden />
                 Delete
               </button>
             </div>

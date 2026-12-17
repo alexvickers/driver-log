@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useI18n } from "../lib/i18n";
+import { Car, DatabaseBackup, LayoutDashboard, Receipt } from "lucide-react";
 
 const items = [
-  { href: "/", key: "dashboard" },
-  { href: "/shifts", key: "shifts" },
-  { href: "/expenses", key: "expenses" },
-  { href: "/settings", key: "settings" },
+  { href: "/", key: "dashboard", Icon: LayoutDashboard },
+  { href: "/shifts", key: "shifts", Icon: Car },
+  { href: "/expenses", key: "expenses", Icon: Receipt },
+  { href: "/settings", key: "settings", Icon: DatabaseBackup },
 ] as const;
 
 export default function Nav() {
@@ -18,6 +19,7 @@ export default function Nav() {
     <nav className="nav" aria-label={t.nav.main}>
       {items.map((i) => (
         <Link key={i.href} href={i.href} aria-current={path === i.href ? "page" : undefined}>
+          <i.Icon size={22} aria-hidden />
           {t.nav[i.key]}
         </Link>
       ))}

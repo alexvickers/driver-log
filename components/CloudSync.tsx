@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useI18n } from "../lib/i18n";
+import { Cloud, CloudOff, LogIn, LogOut, RefreshCw } from "lucide-react";
 import { runSync, signIn, signOut, useSyncStatus } from "../lib/sync";
 
 export default function CloudSync() {
@@ -30,7 +31,10 @@ export default function CloudSync() {
   if (!s.configured) {
     return (
       <div className="card" style={{ marginBottom: 10 }}>
-        <strong>{ts.title}</strong>
+        <strong className="ttl">
+          <CloudOff size={18} aria-hidden />
+          {ts.title}
+        </strong>
         <p className="msg">{ts.notConfigured}</p>
       </div>
     );
@@ -41,7 +45,10 @@ export default function CloudSync() {
   if (!s.email) {
     return (
       <div className="card" style={{ marginBottom: 10 }}>
-        <strong>{ts.title}</strong>
+        <strong className="ttl">
+          <CloudOff size={18} aria-hidden />
+          {ts.title}
+        </strong>
         <p className="msg" style={{ marginTop: 4 }}>
           {ts.pitch}
         </p>
@@ -68,6 +75,7 @@ export default function CloudSync() {
             />
           </label>
           <button className="btn full" type="submit" disabled={busy}>
+            <LogIn size={18} aria-hidden />
             {busy ? ts.signingIn : ts.signIn}
           </button>
         </form>
@@ -82,7 +90,10 @@ export default function CloudSync() {
 
   return (
     <div className="card" style={{ marginBottom: 10 }}>
-      <strong>{ts.title}</strong>
+      <strong className="ttl">
+        <Cloud size={18} aria-hidden />
+        {ts.title}
+      </strong>
       <p className="msg" style={{ marginTop: 4 }}>
         {ts.signedInAs(s.email)}{" "}
         {s.syncing
@@ -102,9 +113,11 @@ export default function CloudSync() {
       )}
       <div className="grid">
         <button className="btn alt" onClick={() => void runSync()} disabled={s.syncing}>
+          <RefreshCw size={18} aria-hidden className={s.syncing ? "spin" : undefined} />
           {ts.syncNow}
         </button>
         <button className="btn alt" onClick={() => void signOut()}>
+          <LogOut size={18} aria-hidden />
           {ts.signOut}
         </button>
       </div>

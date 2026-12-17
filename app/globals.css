@@ -292,3 +292,88 @@ details.card[open] summary {
   opacity: 0.5;
   cursor: default;
 }
+
+/* Icons (lucide-react) */
+.lucide {
+  flex-shrink: 0;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+h2,
+.hero .lbl,
+details.card summary,
+.ttl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+h2 .lucide,
+details.card summary .lucide,
+.ttl .lucide {
+  color: var(--acc);
+}
+details.card summary {
+  list-style: none;
+}
+details.card summary::-webkit-details-marker {
+  display: none;
+}
+.stat .ico {
+  color: var(--acc);
+  margin-bottom: 6px;
+}
+.nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+}
+.banner > span:not(.go) {
+  flex: 1;
+}
+.banner .go {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+.row .grow {
+  flex: 1;
+  min-width: 0;
+}
+.rico {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--acc) 12%, transparent);
+  color: var(--acc);
+  flex-shrink: 0;
+}
+.del {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.inline {
+  vertical-align: -3px;
+}
+.spin {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}

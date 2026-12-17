@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { History, Save, Trash2 } from "lucide-react";
 import { addExpense, removeExpense } from "../lib/data";
+import { CATEGORY_ICONS } from "./categoryIcons";
 import { useData } from "../lib/useData";
 import { brDate, money, nf, parseNum, today } from "../lib/format";
 import { useI18n } from "../lib/i18n";
@@ -95,6 +97,7 @@ export default function ExpensesView() {
             </>
           )}
           <button className="btn full" type="submit">
+            <Save size={18} aria-hidden />
             {te.save}
           </button>
         </form>
@@ -102,26 +105,36 @@ export default function ExpensesView() {
           <div className="msg">{te.fuelHint}</div>
         )}
       </div>
-      <h2>{t.common.history}</h2>
+      <h2>
+        <History size={18} aria-hidden />
+        {t.common.history}
+      </h2>
       <div className="card">
         {list.length === 0 && <div className="empty">{te.empty}</div>}
-        {list.map((x) => (
-          <div className="row" key={x.id}>
-            <div>
-              {brDate(x.date)}
-              <small>
-                {t.categories[x.cat] ?? x.cat}
-                {x.liters ? ` · ${nf(x.liters)} L` : ""}
-                {x.odometer ? ` · ${nf(x.odometer, 0)} km` : ""}
-                {x.cat === "fuel" && x.fullTank ? ` · ${te.fullTank}` : ""}
-              </small>
-              <button className="del" onClick={() => remove(x.id)}>
-                {t.common.delete}
-              </button>
+        {list.map((x) => {
+          const Icon = CATEGORY_ICONS[x.cat] ?? CATEGORY_ICONS.other;
+          return (
+            <div className="row" key={x.id}>
+              <span className="rico" aria-hidden>
+                <Icon size={18} />
+              </span>
+              <div className="grow">
+                {brDate(x.date)}
+                <small>
+                  {t.categories[x.cat] ?? x.cat}
+                  {x.liters ? ` · ${nf(x.liters)} L` : ""}
+                  {x.odometer ? ` · ${nf(x.odometer, 0)} km` : ""}
+                  {x.cat === "fuel" && x.fullTank ? ` · ${te.fullTank}` : ""}
+                </small>
+                <button className="del" onClick={() => remove(x.id)}>
+                  <Trash2 size={14} aria-hidden />
+                  {t.common.delete}
+                </button>
+              </div>
+              <div className="r">{money(x.amount)}</div>
             </div>
-            <div className="r">{money(x.amount)}</div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
+import { FileSpreadsheet, HardDriveDownload, ShieldAlert, Upload } from "lucide-react";
 import CloudSync from "./CloudSync";
 import { useI18n } from "../lib/i18n";
 import { replaceAllData } from "../lib/data";
@@ -124,6 +125,7 @@ export default function BackupView() {
 
       <div className="card">
         <p style={{ marginTop: 0 }}>
+          <ShieldAlert size={18} aria-hidden className="neg inline" />{" "}
           <strong>{tb.onlyOnPhone}</strong> {tb.onlyOnPhoneDetail}
         </p>
         {loaded && (
@@ -138,12 +140,15 @@ export default function BackupView() {
         )}
         <div className="grid">
           <button className="btn full" onClick={saveBackup} disabled={!file}>
+            <HardDriveDownload size={18} aria-hidden />
             {tb.save}
           </button>
           <button className="btn alt" onClick={exportCsv}>
+            <FileSpreadsheet size={18} aria-hidden />
             {tb.exportCsv}
           </button>
           <button className="btn alt" onClick={() => fileRef.current?.click()}>
+            <Upload size={18} aria-hidden />
             {tb.restore}
           </button>
         </div>

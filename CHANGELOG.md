@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The Backup tab is now Settings ("Ajustes" in Portuguese). Backup and cloud sync are one section inside it, next to Language. The old `/backup` address redirects to `/settings`.
 - Numbers, amounts and dates follow the app's language: R$ 1.234,56 in Portuguese, R$1,234.56 in English. Amounts are still in reais in both.
 - Chart weekday and month names, expense categories and confirmation prompts are translated too.
+- Icons across the app with [lucide-react](https://lucide.dev): the bottom navigation, every dashboard stat card, section headings, buttons, banners, and the shift and expense history (each expense shows its category icon). Only the icons used are bundled, adding about 20 KB (uncompressed) to the app's JavaScript.
 
 ### Fixed
 

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ChevronRight, TriangleAlert } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { BACKUP_EVENT, countEntries, getBackupInfo } from "../lib/backup";
 import { DATA_EVENT } from "../lib/events";
@@ -44,10 +45,13 @@ export default function BackupReminder() {
 
   return (
     <Link href="/settings" className="banner warn">
+      <TriangleAlert size={18} aria-hidden className="neg" />
       <span>
         {state.never ? t.banner.neverBackedUp(state.total) : t.banner.notInLastBackup}
       </span>
-      <span>{t.banner.backUp}</span>
+      <span className="go">
+        {t.banner.backUp} <ChevronRight size={16} aria-hidden />
+      </span>
     </Link>
   );
 }

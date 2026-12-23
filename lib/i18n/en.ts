@@ -116,6 +116,14 @@ const en = {
     },
   },
 
+  extras: {
+    title: "Fuel for the driver",
+    caffeine: "Caffeine",
+    cigarettes: "Cigarettes",
+    addOne: (what: string) => `Add one: ${what}`,
+    removeOne: (what: string) => `Remove one: ${what}`,
+  },
+
   expenses: {
     title: "Expenses",
     amount: "Amount (R$)",

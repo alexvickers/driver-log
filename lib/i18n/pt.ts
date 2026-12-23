@@ -113,6 +113,14 @@ const pt: Dict = {
     },
   },
 
+  extras: {
+    title: "Combustível do motorista",
+    caffeine: "Cafeína",
+    cigarettes: "Cigarros",
+    addOne: (what) => `Adicionar um: ${what}`,
+    removeOne: (what) => `Remover um: ${what}`,
+  },
+
   expenses: {
     title: "Despesas",
     amount: "Valor (R$)",

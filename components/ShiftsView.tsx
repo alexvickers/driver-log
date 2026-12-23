@@ -2,9 +2,11 @@
 
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { Car, CirclePlus, Flag, History, Play, Save, Timer, Trash2, X } from "lucide-react";
+import ShiftExtras, { ExtrasSummary } from "./ShiftExtras";
 import { addShift, removeShift } from "../lib/data";
 import { useData } from "../lib/useData";
-import { clearActiveShift, startShift, useActiveShift, useNow } from "../lib/active";
+import { clearActiveShift, setExtrasOpen, startShift, useActiveShift, useNow } from "../lib/active";
+import { useSecretTap } from "../lib/useSecretTap";
 import { hours, km } from "../lib/stats";
 import { brDate, hhmm, hm, hms, iso, money, nf, parseNum, today } from "../lib/format";
 import { useI18n } from "../lib/i18n";
@@ -27,6 +29,14 @@ export default function ShiftsView() {
   const [msg, setMsg] = useState("");
   const [manualMsg, setManualMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  // During a shift the hidden counter stays open until it's hidden again or the
+  // shift ends. Without one, the reveal only lasts while this page is open.
+  const [peek, setPeek] = useState(false);
+  const extrasOpen = active ? !!active.extrasOpen : peek;
+  const secretTap = useSecretTap(() => {
+    if (active) void setExtrasOpen(!extrasOpen);
+    else setPeek(!peek);
+  });
 
   useEffect(() => {
     setManual((p) => ({ ...p, date: today() }));
@@ -79,6 +89,8 @@ export default function ShiftsView() {
         odoEnd,
         gross: parseNum(endForm.gross),
         tips: parseNum(endForm.tips),
+        ...(active.caffeine ? { caffeine: active.caffeine } : {}),
+        ...(active.cigarettes ? { cigarettes: active.cigarettes } : {}),
       });
       await clearActiveShift();
       await refresh();
@@ -147,7 +159,7 @@ export default function ShiftsView() {
 
   return (
     <>
-      <h1>{ts.title}</h1>
+      <h1 className="secret" onClick={secretTap}>{ts.title}</h1>
 
       {ready && !active && (
         <div className="card">
@@ -184,6 +196,7 @@ export default function ShiftsView() {
               {ts.startedAt(hhmm(new Date(active.startedAt)), nf(active.odoStart, 0))}
             </div>
           </div>
+          {extrasOpen && <ShiftExtras active={active} />}
           <div className="card" style={{ marginTop: 10 }}>
             <form onSubmit={end} noValidate>
               <label>
@@ -291,6 +304,7 @@ export default function ShiftsView() {
               <small>
                 {x.start}–{x.end} · {hm(hours(x.start, x.end))} · {nf(km(x))} km
               </small>
+              {extrasOpen && <ExtrasSummary shift={x} />}
               <button className="del" onClick={() => remove(x.id)}>
                 <Trash2 size={14} aria-hidden />
                 {t.common.delete}

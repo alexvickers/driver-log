@@ -14,7 +14,17 @@ export async function liveShifts(): Promise<Plain<Shift>[]> {
   const rows = await db.shifts.toArray();
   return rows
     .filter((r) => !r.deleted)
-    .map(({ date, start, end, odoStart, odoEnd, gross, tips }) => ({ date, start, end, odoStart, odoEnd, gross, tips }));
+    .map(({ date, start, end, odoStart, odoEnd, gross, tips, caffeine, cigarettes }) => ({
+      date,
+      start,
+      end,
+      odoStart,
+      odoEnd,
+      gross,
+      tips,
+      ...(caffeine ? { caffeine } : {}),
+      ...(cigarettes ? { cigarettes } : {}),
+    }));
 }
 
 export async function liveExpenses(): Promise<Plain<Expense>[]> {

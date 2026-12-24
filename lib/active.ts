@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import db from "./db";
-import type { ActiveShift } from "./types";
+import type { ActiveShift, Extra } from "./types";
 
 const KEY = "activeShift";
 const EVENT = "driverlog:active";
@@ -10,6 +10,22 @@ export async function startShift(odoStart: number) {
   await db.meta.put({ key: KEY, value });
   window.dispatchEvent(new Event(EVENT));
 }
+
+/** Reads and writes in one transaction, so quick repeated taps are all counted. */
+async function updateActiveShift(change: (s: ActiveShift) => Partial<ActiveShift>) {
+  await db.transaction("rw", db.meta, async () => {
+    const row = await db.meta.get(KEY);
+    if (!row) return;
+    const value = row.value as ActiveShift;
+    await db.meta.put({ key: KEY, value: { ...value, ...change(value) } });
+  });
+  window.dispatchEvent(new Event(EVENT));
+}
+
+export const bumpExtra = (key: Extra, by: 1 | -1) =>
+  updateActiveShift((s) => ({ [key]: Math.max(0, (s[key] ?? 0) + by) }));
+
+export const setExtrasOpen = (extrasOpen: boolean) => updateActiveShift(() => ({ extrasOpen }));
 
 export async function clearActiveShift() {
   await db.meta.delete(KEY);

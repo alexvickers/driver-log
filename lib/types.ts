@@ -38,6 +38,9 @@ export type Shift = {
   odoEnd: number;
   gross: number;
   tips: number;
+  // Hidden counter. Stays on the device and in backup files, not sent to the cloud.
+  caffeine?: number;
+  cigarettes?: number;
   // Sync bookkeeping, filled in by lib/data.ts and lib/sync.ts
   uuid?: string; // id used in the cloud
   dirty?: number; // 1 = changed locally and not pushed yet
@@ -64,7 +67,13 @@ export type Expense = {
 export type ActiveShift = {
   startedAt: number; // epoch ms, taken from the device clock
   odoStart: number;
+  // Hidden counter
+  caffeine?: number;
+  cigarettes?: number;
+  extrasOpen?: boolean; // revealed for this shift
 };
+
+export type Extra = "caffeine" | "cigarettes";
 
 /** Generic key-value row for app state (active shift, later settings). */
 export type Meta = {

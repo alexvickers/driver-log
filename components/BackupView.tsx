@@ -100,6 +100,8 @@ export default function BackupView() {
         odoEnd: num(s.odoEnd),
         gross: num(s.gross),
         tips: num(s.tips),
+        ...(num(s.caffeine) > 0 ? { caffeine: num(s.caffeine) } : {}),
+        ...(num(s.cigarettes) > 0 ? { cigarettes: num(s.cigarettes) } : {}),
       }));
       const expenses: Expense[] = d.expenses.map((x: Record<string, unknown>) => ({
         date: str(x.date),

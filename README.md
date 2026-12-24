@@ -6,12 +6,12 @@ A mobile-first, installable web app for rideshare drivers to track earnings, exp
 
 ## Why
 
-Platform dashboards show gross earnings. They don't show what a shift really paid after fuel, tolls, coffee, and maintenance, or what each kilometer and each hour of driving is worth. Driver Log answers those questions with a few quick entries per shift.
+Platform dashboards show gross earnings. They don't show what a shift really paid after fuel, coffee, and maintenance, or what each kilometer and each hour of driving is worth. Driver Log answers those questions with a few quick entries per shift.
 
 ## Features
 
 - **Shift log:** start and end a shift with one tap, using the phone's clock. Enter the odometer when you start and end, plus earnings and tips. Distance, hours, and earnings per km and per hour are calculated automatically. Past shifts can be added manually.
-- **Expense log:** fuel, meals, coffee and energy drinks, maintenance, car wash, tolls, and other. Fuel entries also take liters, the odometer reading, and whether the tank was filled to full.
+- **Expense log:** fuel, meals, coffee and energy drinks, maintenance, car wash, and other. Tolls are left out because Uber reimburses them. Fuel entries also take liters, the odometer reading, and whether the tank was filled to full.
 - **Dashboard:** weekly, monthly, and all-time views with net profit, gross, expenses, distance, time driving, gross per km, net per hour, cost per km, spending on coffee and meals (total and per shift), and a net-profit chart.
 - **Fuel economy:** km per liter, the split between work and personal driving, and the estimated fuel cost of work driving (see below).
 - **Local-first, with optional cloud sync:** everything is saved on the device first, so the app works offline and without an account. Signing in (email and password) syncs your data to the cloud through Supabase, so it survives a lost phone or cleared browser data.

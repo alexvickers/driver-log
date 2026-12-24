@@ -17,6 +17,18 @@ export const CATEGORIES: Record<Category, string> = {
   other: "Other",
 };
 
+/**
+ * Categories the platform pays back, so they are not a cost. They can't be
+ * picked for new expenses and never count toward totals, but entries already
+ * saved (or restored from an older backup) keep their category.
+ */
+const REIMBURSED: readonly Category[] = ["tolls"];
+
+export const isReimbursed = (cat: Category) => REIMBURSED.includes(cat);
+
+/** The categories offered when adding an expense. */
+export const SELECTABLE_CATEGORIES = (Object.keys(CATEGORIES) as Category[]).filter((c) => !isReimbursed(c));
+
 export type Shift = {
   id?: number;
   date: string; // YYYY-MM-DD

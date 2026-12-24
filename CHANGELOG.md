@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Tolls no longer count as an expense, because Uber reimburses them. They're gone from the category list, and tolls logged earlier no longer reduce net profit, net per hour or the chart, or add to expenses and cost per km. Those entries stay in the history, marked "reimbursed, not counted", and older backups that contain tolls still restore.
+
 ## [0.6.0] - 2026-12-17
 
 ### Added

@@ -1,5 +1,5 @@
 import { iso } from "./format";
-import type { Expense, Shift } from "./types";
+import { isReimbursed, type Expense, type Shift } from "./types";
 
 export type Period = "week" | "month" | "all";
 
@@ -24,7 +24,7 @@ export function periodStart(p: Period) {
 export function summarize(shifts: Shift[], expenses: Expense[], p: Period) {
   const from = periodStart(p);
   const sh = shifts.filter((s) => s.date >= from);
-  const ex = expenses.filter((e) => e.date >= from);
+  const ex = expenses.filter((e) => e.date >= from && !isReimbursed(e.cat));
   const gross = sh.reduce((a, s) => a + s.gross + s.tips, 0);
   const spent = ex.reduce((a, e) => a + e.amount, 0);
   const distance = sh.reduce((a, s) => a + km(s), 0);
@@ -66,7 +66,9 @@ export function series(shifts: Shift[], expenses: Expense[], p: Period, names: D
   const gross: Record<string, number> = {};
   const spent: Record<string, number> = {};
   shifts.forEach((s) => (gross[keyOf(s.date)] = (gross[keyOf(s.date)] || 0) + s.gross + s.tips));
-  expenses.forEach((e) => (spent[keyOf(e.date)] = (spent[keyOf(e.date)] || 0) + e.amount));
+  expenses
+    .filter((e) => !isReimbursed(e.cat))
+    .forEach((e) => (spent[keyOf(e.date)] = (spent[keyOf(e.date)] || 0) + e.amount));
 
   const now = new Date();
   const keys: string[] = [];

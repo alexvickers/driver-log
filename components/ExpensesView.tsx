@@ -7,7 +7,7 @@ import { CATEGORY_ICONS } from "./categoryIcons";
 import { useData } from "../lib/useData";
 import { brDate, money, nf, parseNum, today } from "../lib/format";
 import { useI18n } from "../lib/i18n";
-import { CATEGORIES, type Category } from "../lib/types";
+import { SELECTABLE_CATEGORIES, isReimbursed, type Category } from "../lib/types";
 
 const EMPTY = { date: "", amount: "", cat: "fuel", liters: "", odo: "", full: true };
 type TextField = "date" | "amount" | "cat" | "liters" | "odo";
@@ -65,7 +65,7 @@ export default function ExpensesView() {
           <label>
             {te.category}
             <select value={f.cat} onChange={set("cat")}>
-              {(Object.keys(CATEGORIES) as Category[]).map((c) => (
+              {SELECTABLE_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
                   {t.categories[c]}
                 </option>
@@ -125,6 +125,7 @@ export default function ExpensesView() {
                   {x.liters ? ` · ${nf(x.liters)} L` : ""}
                   {x.odometer ? ` · ${nf(x.odometer, 0)} km` : ""}
                   {x.cat === "fuel" && x.fullTank ? ` · ${te.fullTank}` : ""}
+                  {isReimbursed(x.cat) ? ` · ${te.reimbursed}` : ""}
                 </small>
                 <button className="del" onClick={() => remove(x.id)}>
                   <Trash2 size={14} aria-hidden />

@@ -131,8 +131,9 @@ const pt: Dict = {
     save: "Salvar despesa",
     fuelHint:
       "Litros, hodômetro e “Tanque cheio” são necessários para calcular o consumo. Desmarque a caixa quando não encher o tanque.",
-    empty: "Nenhuma despesa ainda. Registre combustível, pedágios ou manutenção acima.",
+    empty: "Nenhuma despesa ainda. Registre combustível, refeições ou manutenção acima.",
     fullTank: "tanque cheio",
+    reimbursed: "reembolsado, não entra na conta",
     confirmDelete: "Excluir esta despesa?",
   },
 

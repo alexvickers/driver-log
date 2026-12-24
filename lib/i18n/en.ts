@@ -134,8 +134,9 @@ const en = {
     save: "Save expense",
     fuelHint:
       "Liters, odometer, and “Filled to full” are needed for fuel economy. Untick the box when you didn’t fill the tank.",
-    empty: "No expenses yet. Log fuel, tolls or maintenance above.",
+    empty: "No expenses yet. Log fuel, meals or maintenance above.",
     fullTank: "full tank",
+    reimbursed: "reimbursed, not counted",
     confirmDelete: "Delete this expense?",
   },
 

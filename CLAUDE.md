@@ -34,7 +34,7 @@ There are no tests or CI yet. Adding them is on the roadmap (Vitest on `lib/stat
 
 ```
 app/            Routes: / (dashboard), /shifts, /expenses, /settings (/backup redirects there); layout.tsx
-components/     Views and shared UI (Dashboard, ShiftsView, ExpensesView, SettingsView
+components/     Views and shared UI (Dashboard, ShiftsView, ShiftTip, ExpensesView, SettingsView
                 = BackupView + LanguagePicker, CloudSync, SyncManager, ActiveBanner,
                 BackupReminder, ProfitChart, Nav, NoZoom, RegisterSW, categoryIcons)
 lib/db.ts       Dexie schema (versions 1 to 3)
@@ -56,11 +56,11 @@ The cloud schema (tables, `updated_at` trigger, RLS policies, grants) lives in t
 
 ## Data model and sync rules (important)
 
-- Shifts: date, start, end (HH:MM), odoStart, odoEnd, gross, tips. Hours handle shifts that cross midnight. Gross for a period includes tips.
+- Shifts: date, start, end (HH:MM), odoStart, odoEnd, gross, tips. Hours handle shifts that cross midnight. Gross for a period includes tips. Tips are rare in Brazil, so the shift forms don't ask for them: they are added to a saved shift from the history ("Add tip", `components/ShiftTip.tsx`).
 - Expenses: date, cat, amount, liters, odometer, fullTank. Categories: fuel, food (shown as "Meals"), caffeine ("Coffee & energy drinks"), maintenance, wash, other. `tolls` still exists for old entries and backups, but Uber reimburses tolls, so it is listed in `REIMBURSED` (`lib/types.ts`): not offered in the form and left out of every total. Add new ones in `CATEGORIES`, in both i18n dictionaries, in `components/categoryIcons.ts`, and in the cloud table's `check` constraint (in the Supabase dashboard).
 - Hidden counter (easter egg): five quick taps on the Shifts page title show or hide a caffeine and cigarette counter for the open shift, plus the counts in the history. Stored as optional `caffeine` and `cigarettes` on the shift. They are included in JSON backups, but not in the CSV and not in cloud sync (the cloud table has no such columns, so don't add them to `lib/sync.ts` before the table has them). Keep it out of the README and the visible UI.
 - Every row has sync fields: `uuid` (the cloud id), `dirty` (1 = not pushed yet), `deleted` (1 = soft-deleted), `updatedAt` (epoch ms). These are set in `lib/data.ts`. Generate ids with `uuid()` from `lib/uuid.ts`, never `crypto.randomUUID` directly (it breaks saving on older iPhones).
-- **Never write to `db.shifts` or `db.expenses` directly from UI code.** Use `lib/data.ts` so the sync fields are set and DATA_EVENT fires. Edits (not built yet) need an `updateShift`/`updateExpense` there that sets `dirty: 1` and `updatedAt`.
+- **Never write to `db.shifts` or `db.expenses` directly from UI code.** Use `lib/data.ts` so the sync fields are set and DATA_EVENT fires. Edits go through `updateShift`, which sets `dirty: 1` and `updatedAt` (only tips use it so far; expenses need an `updateExpense` like it).
 - **Deletes are soft** until pushed. Anything that reads rows must filter `!deleted` (`useData`, `lib/backup.ts` already do).
 - Sync order: push dirty rows first, then pull rows with `updated_at` greater than the saved per-table cursor. Server trigger sets `updated_at`. A local dirty row wins over an incoming remote row. The cursor and the open shift live in the Dexie `meta` table.
 - Sync runs on sign-in, after local changes (debounced), on `online`, and when the app becomes visible.
@@ -88,7 +88,7 @@ Full-tank method. Between two fuel entries marked "filled to full" that have an 
 
 Next:
 1. Weekly net-profit target (v0.7.0): target stored in `meta` (and ideally synced), progress bar on the dashboard for the current Monday to Sunday week, with net so far, amount left, days left and amount per remaining day. Uses the same net figure as the rest of the dashboard. Include it in backups. Strings in both languages.
-2. Editing existing shifts and expenses (reuse the forms; add `updateShift`/`updateExpense` to `lib/data.ts`).
+2. Editing existing shifts and expenses (reuse the forms; `updateShift` exists in `lib/data.ts`, add `updateExpense`).
 3. Maintenance reminders based on odometer readings.
 4. Unit tests for `lib/stats.ts` (full-tank intervals, midnight shifts, partial fills), plus CI on GitHub (build and tests on every PR).
 

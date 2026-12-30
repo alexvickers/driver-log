@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Tips are no longer part of the shift forms. When there is one, add it to the saved shift with "Add tip" in the shift history, where it can also be corrected or removed. Tips already saved are kept and still count toward earnings.
 - Tolls no longer count as an expense, because Uber reimburses them. They're gone from the category list, and tolls logged earlier no longer reduce net profit, net per hour or the chart, or add to expenses and cost per km. Those entries stay in the history, marked "reimbursed, not counted", and older backups that contain tolls still restore.
 
 ### Added

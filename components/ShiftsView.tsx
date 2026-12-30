@@ -159,8 +159,9 @@ export default function ShiftsView() {
 
   return (
     <>
-      <h1 className="secret" onClick={secretTap}>{ts.title}</h1>
+      <h1 className="secret" onPointerDown={secretTap}>{ts.title}</h1>
 
+      {ready && !active && peek && <ShiftExtras active={null} />}
       {ready && !active && (
         <div className="card">
           <form onSubmit={begin}>

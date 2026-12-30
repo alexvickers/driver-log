@@ -118,6 +118,7 @@ const en = {
 
   extras: {
     title: "Fuel for the driver",
+    noShift: "Start a shift to count caffeine and cigarettes.",
     caffeine: "Caffeine",
     cigarettes: "Cigarettes",
     addOne: (what: string) => `Add one: ${what}`,

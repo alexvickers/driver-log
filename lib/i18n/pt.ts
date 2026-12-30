@@ -115,6 +115,7 @@ const pt: Dict = {
 
   extras: {
     title: "Combustível do motorista",
+    noShift: "Inicie um turno para contar cafeína e cigarros.",
     caffeine: "Cafeína",
     cigarettes: "Cigarros",
     addOne: (what) => `Adicionar um: ${what}`,

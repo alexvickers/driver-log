@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - A little something hidden on the Shifts page.
 
+### Fixed
+
+- The hidden something not responding to taps on iPhone.
+
 ## [0.6.0] - 2026-12-17
 
 ### Added

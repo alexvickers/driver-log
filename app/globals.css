@@ -380,13 +380,16 @@ details.card summary::-webkit-details-marker {
 
 /* Hidden shift counter */
 .secret {
+  /* larger tap area, same layout */
+  margin: -12px 0 2px;
+  padding: 16px 0 12px;
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
 .extras {
-  margin-top: 10px;
+  margin: 10px 0;
 }
 .extra {
   display: flex;

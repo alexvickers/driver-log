@@ -361,6 +361,17 @@ details.card summary::-webkit-details-marker {
   align-items: center;
   gap: 4px;
 }
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+}
+.row.wrap {
+  flex-wrap: wrap;
+}
+.tipform {
+  flex: 0 0 100%;
+}
 .inline {
   vertical-align: -3px;
 }

@@ -27,6 +27,12 @@ export async function addExpense(e: NewExpense) {
   notify();
 }
 
+/** Changes fields of a saved shift and queues it for the next sync. */
+export async function updateShift(id: number, changes: Partial<NewShift>) {
+  await db.shifts.update(id, { ...changes, dirty: 1, updatedAt: Date.now() });
+  notify();
+}
+
 /** Deletes are soft: the row stays until the deletion has been pushed to the cloud. */
 export async function removeShift(id: number) {
   await db.shifts.update(id, touched());

@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { Car, CirclePlus, Flag, History, Play, Save, Timer, Trash2, X } from "lucide-react";
+import { Car, CirclePlus, Flag, HandCoins, History, Play, Save, Timer, Trash2, X } from "lucide-react";
 import ShiftExtras, { ExtrasSummary } from "./ShiftExtras";
+import ShiftTip from "./ShiftTip";
 import { addShift, removeShift } from "../lib/data";
 import { useData } from "../lib/useData";
 import { clearActiveShift, setExtrasOpen, startShift, useActiveShift, useNow } from "../lib/active";
@@ -12,9 +13,9 @@ import { brDate, hhmm, hm, hms, iso, money, nf, parseNum, today } from "../lib/f
 import { useI18n } from "../lib/i18n";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const EMPTY_END = { o2: "", gross: "", tips: "" };
+const EMPTY_END = { o2: "", gross: "" };
 const reason = (err: unknown) => (err instanceof Error ? err.message : String(err));
-const EMPTY_MANUAL = { date: "", gross: "", start: "", end: "", o1: "", o2: "", tips: "" };
+const EMPTY_MANUAL = { date: "", gross: "", start: "", end: "", o1: "", o2: "" };
 
 export default function ShiftsView() {
   const { t } = useI18n();
@@ -29,6 +30,7 @@ export default function ShiftsView() {
   const [msg, setMsg] = useState("");
   const [manualMsg, setManualMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [tipFor, setTipFor] = useState<number | null>(null); // shift whose tip form is open
   // During a shift the hidden counter stays open until it's hidden again or the
   // shift ends. Without one, the reveal only lasts while this page is open.
   const [peek, setPeek] = useState(false);
@@ -88,7 +90,7 @@ export default function ShiftsView() {
         odoStart: active.odoStart,
         odoEnd,
         gross: parseNum(endForm.gross),
-        tips: parseNum(endForm.tips),
+        tips: 0,
         ...(active.caffeine ? { caffeine: active.caffeine } : {}),
         ...(active.cigarettes ? { cigarettes: active.cigarettes } : {}),
       });
@@ -139,7 +141,7 @@ export default function ShiftsView() {
         odoStart: o1,
         odoEnd: o2,
         gross: parseNum(manual.gross),
-        tips: parseNum(manual.tips),
+        tips: 0,
       });
       await refresh();
       setManualMsg(ts.saved);
@@ -213,10 +215,6 @@ export default function ShiftsView() {
                   required
                 />
               </label>
-              <label className="full">
-                {ts.tips}
-                <input inputMode="decimal" placeholder={t.common.zeroMoney} value={endForm.tips} onChange={setEnd("tips")} />
-              </label>
               <button className="btn full" type="submit" disabled={busy}>
                 <Flag size={18} aria-hidden />
                 {ts.endShift}
@@ -272,10 +270,6 @@ export default function ShiftsView() {
             {ts.odoEnd}
             <input inputMode="decimal" value={manual.o2} onChange={setMan("o2")} required />
           </label>
-          <label className="full">
-            {ts.tips}
-            <input inputMode="decimal" placeholder={t.common.zeroMoney} value={manual.tips} onChange={setMan("tips")} />
-          </label>
           <button className="btn full" type="submit" disabled={busy}>
             <Save size={18} aria-hidden />
             {ts.saveShift}
@@ -295,7 +289,7 @@ export default function ShiftsView() {
       <div className="card">
         {list.length === 0 && <div className="empty">{ts.empty}</div>}
         {list.map((x) => (
-          <div className="row" key={x.id}>
+          <div className={tipFor === x.id ? "row wrap" : "row"} key={x.id}>
             <span className="rico" aria-hidden>
               <Car size={18} />
             </span>
@@ -305,15 +299,26 @@ export default function ShiftsView() {
                 {x.start}–{x.end} · {hm(hours(x.start, x.end))} · {nf(km(x))} km
               </small>
               {extrasOpen && <ExtrasSummary shift={x} />}
-              <button className="del" onClick={() => remove(x.id)}>
-                <Trash2 size={14} aria-hidden />
-                {t.common.delete}
-              </button>
+              <div className="acts">
+                <button
+                  className="del"
+                  aria-expanded={tipFor === x.id}
+                  onClick={() => setTipFor(tipFor === x.id ? null : (x.id ?? null))}
+                >
+                  <HandCoins size={14} aria-hidden />
+                  {x.tips ? ts.editTip : ts.addTip}
+                </button>
+                <button className="del" onClick={() => remove(x.id)}>
+                  <Trash2 size={14} aria-hidden />
+                  {t.common.delete}
+                </button>
+              </div>
             </div>
             <div className="r">
               {money(x.gross + x.tips)}
               <small>{x.tips ? ts.inclTips(money(x.tips)) : ""}</small>
             </div>
+            {tipFor === x.id && <ShiftTip shift={x} onSaved={refresh} onClose={() => setTipFor(null)} />}
           </div>
         ))}
       </div>

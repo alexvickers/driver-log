@@ -1,9 +1,13 @@
 import { useRef } from "react";
 
 const TAPS = 5;
-const MAX_GAP_MS = 600;
+const MAX_GAP_MS = 1000;
 
-/** Returns a click handler that runs `onUnlock` after five quick taps in a row. */
+/**
+ * Returns a handler that runs `onUnlock` after five quick taps in a row.
+ * Attach it to onPointerDown, not onClick: iOS Safari can treat fast taps as
+ * double-taps and skip their click events, so some taps would never be counted.
+ */
 export function useSecretTap(onUnlock: () => void) {
   const count = useRef(0);
   const last = useRef(0);

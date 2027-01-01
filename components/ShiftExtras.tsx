@@ -10,15 +10,16 @@ const EXTRAS = [
   { key: "cigarettes", Icon: Cigarette },
 ] as const satisfies readonly { key: Extra; Icon: typeof Coffee }[];
 
-/** Hidden counter for the open shift. Revealed by tapping the page title five times. */
-export default function ShiftExtras({ active }: { active: ActiveShift }) {
+/** Hidden counter for the open shift, or a hint when there is none. Revealed by tapping the page title five times. */
+export default function ShiftExtras({ active }: { active: ActiveShift | null }) {
   const { t } = useI18n();
   const tx = t.extras;
 
   return (
     <section className="card extras" aria-label={tx.title}>
       <div className="ttl">{tx.title}</div>
-      {EXTRAS.map(({ key, Icon }) => {
+      {!active && <div className="msg">{tx.noShift}</div>}
+      {active && EXTRAS.map(({ key, Icon }) => {
         const count = active[key] ?? 0;
         return (
           <div className="extra" key={key}>
